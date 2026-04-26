@@ -30,6 +30,7 @@ export interface CultureWithRelations {
   body_md: string | null;
   theme_color: string | null;
   hero_url: string | null;
+  tags: string[];
   places: {
     id: string;
     slug: string;
@@ -52,6 +53,11 @@ export interface CultureWithRelations {
     name_native: string | null;
     tagline: string | null;
     avatar_url: string | null;
+  }[];
+  timeline: {
+    position: number;
+    year_label: string;
+    body_md: string;
   }[];
 }
 

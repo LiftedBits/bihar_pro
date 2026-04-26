@@ -11,6 +11,8 @@ import {
   BodyDivider,
   CultureSidebar,
   CultureFooterNav,
+  Timeline,
+  CultureTags,
 } from "../components/culture";
 import { categoryPlural, categoryToColor } from "../lib/theme";
 import type { CultureCategory } from "../lib/theme";
@@ -113,14 +115,23 @@ export function CulturePage() {
           {culture.body_md && <Overview body={culture.body_md} />}
           <BodyDivider motif="fish" />
           <Gallery />
-          <BodyDivider motif="sun" />
+          {culture.timeline.length > 0 && (
+            <>
+              <BodyDivider motif="sun" />
+              <Timeline entries={culture.timeline} />
+            </>
+          )}
+          <BodyDivider motif="diamond" />
           <Practitioners practitioners={culture.practitioners} />
         </div>
-        <CultureSidebar
-          places={culture.places.map((p) => ({ id: p.id, slug: p.slug, name_en: p.name_en }))}
-          communities={culture.communities}
-          relatedCultures={relatedCultures}
-        />
+        <div className="space-y-4">
+          <CultureSidebar
+            places={culture.places.map((p) => ({ id: p.id, slug: p.slug, name_en: p.name_en }))}
+            communities={culture.communities}
+            relatedCultures={relatedCultures}
+          />
+          <CultureTags tags={culture.tags ?? []} />
+        </div>
       </CultureBodyMain>
 
       <CultureFooterNav

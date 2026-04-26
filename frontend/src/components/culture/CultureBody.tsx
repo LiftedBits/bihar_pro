@@ -104,8 +104,8 @@ interface CultureBodyMainProps {
 
 export function CultureBodyMain({ children }: CultureBodyMainProps) {
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-[2fr_1fr] gap-10 px-10 lg:px-16 py-12">
-      <div className="min-w-0 space-y-7">{children}</div>
+    <div className="grid grid-cols-1 lg:grid-cols-[2fr_1fr] gap-10 px-10 lg:px-16 py-12 [&>*:first-child]:min-w-0">
+      {children}
     </div>
   );
 }

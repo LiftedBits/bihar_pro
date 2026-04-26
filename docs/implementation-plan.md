@@ -327,13 +327,13 @@ Reference: `culture-wireframes.jsx` CultV1.
     - [x] Fish divider
     - [x] Gallery (1 large + 4 small placeholders, motif-tinted) — real imagery deferred to content team
     - [x] Sun divider
-    - [ ] Deep history timeline (left-rail dotted line, golden dot per event) — DEFERRED: no `culture_timeline_entries` schema yet. Add once content team supplies first dataset.
+    - [x] Deep history timeline (left-rail line, golden dot per event) — `culture_timeline_entries` table seeded for Madhubani / Chhath / Bhojpuri; RPC returns ordered entries
     - [x] Notable practitioners (3-up cards w/ portrait placeholder + name + tagline)
   - [x] **Right sidebar**:
     - [x] Originating places (mini BiharMap + pill cards → Map filter)
     - [x] Related communities (cards w/ member count + open link)
     - [x] Related cultures (same category, links + native + tagline + category dot)
-    - [ ] Cultural tags (sub-elements: foods, attire, instruments, deities) — DEFERRED: no schema/data; add `culture_tags` JSONB or join table when first culture editor lands
+    - [x] Cultural tags (sub-elements: foods, attire, instruments, deities) — `cultures.tags` JSONB column seeded for all 12 cultures
     - [ ] Contributors + edit history — DEFERRED: requires `contributions.target` revision history; design with Phase 9 contribute flow
 - [x] **Footer nav** — Next/Previous culture in same category (alphabetical within category)
 
@@ -349,7 +349,7 @@ Reference: `culture-wireframes.jsx` CultV1.
 
 - [x] `culture` w/ relations (use `culture_with_relations` RPC) — typed `CultureWithRelations`
 - [ ] gallery images (Storage URLs) — DEFERRED with Storage buckets per Phase 2 risk note
-- [ ] timeline events (stored as JSONB on culture or separate `culture_timeline_entries`) — DEFERRED (no schema yet)
+- [x] timeline events — `culture_timeline_entries` table (id, culture_id, position, year_label, body_md) seeded for Madhubani (6) / Chhath (4) / Bhojpuri (4)
 - [x] practitioners (profiles via `profile_cultures`) — RPC returns up to 12
 
 ---
