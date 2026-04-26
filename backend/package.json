@@ -1,0 +1,24 @@
+{
+  "name": "bihari-backend",
+  "version": "0.1.0",
+  "description": "Supabase project + seed scripts for the Bihari Platform",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "supabase": "supabase",
+    "start": "supabase start",
+    "stop": "supabase stop",
+    "status": "supabase status",
+    "db:reset": "supabase db reset",
+    "db:diff": "supabase db diff",
+    "functions:serve": "supabase functions serve",
+    "seed:places": "tsx scripts/seed-places.ts",
+    "gen:types": "supabase gen types typescript --local > ../frontend/src/data/types.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^25.6.0",
+    "supabase": "^2.95.3",
+    "tsx": "^4.21.0",
+    "typescript": "^6.0.3"
+  }
+}
