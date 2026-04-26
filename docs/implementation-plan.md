@@ -85,38 +85,38 @@ bihar_pro/
 
 **All work in `frontend/` folder.**
 
-- [ ] `mkdir frontend && cd frontend && npm create vite@latest . -- --template react-ts`
-- [ ] Prune Vite defaults (`App.css`, default `App.tsx`, demo assets)
-- [ ] Install deps:
-  - [ ] `tailwindcss postcss autoprefixer`
-  - [ ] `@fontsource/fraunces @fontsource/inter @fontsource-variable/noto-serif-devanagari @fontsource/kalam`
-  - [ ] `react-router-dom @supabase/supabase-js @tanstack/react-query`
-  - [ ] `@turf/simplify d3-geo @types/d3-geo`
-  - [ ] `react-hook-form zod`
-  - [ ] `lucide-react`
-- [ ] `tailwind.config.ts` w/ full theme (colors, fontFamily, fontSize, dark mode `class`)
-- [ ] `src/index.css` — `@tailwind` directives + CSS var tokens + font imports
-- [ ] `src/lib/theme.ts` — `categoryToColor` map (festival→sindoor, art→haldi, etc.)
-- [ ] `src/components/motifs/` — port from `sketch-primitives.jsx`, restyled production-quality:
-  - [ ] `Ornament` — diamond, lotus, fish, sun, kolam
-  - [ ] `Divider` — line + center motif
-  - [ ] `CornerKolam` — corner flourish, 4 positions
-- [ ] `src/components/typography/`:
-  - [ ] `Bilingual` — EN+Devanagari title (stacked + inline)
-  - [ ] `Kicker` — small caps editorial label
-- [ ] `src/components/primitives/`:
-  - [ ] `Button` — solid / outline / accent / sm variants
-  - [ ] `Pill` — chip
-  - [ ] `Card` — bordered/parchment variants
-  - [ ] `Avatar` — w/ optional ornamental ring
-  - [ ] `DateBlock` — month/day stacked block (events)
-  - [ ] `Placeholder` — image placeholder (cleaner than wireframe's hatched `wf-ph`)
-- [ ] `src/components/chrome/`:
-  - [ ] `Nav` — logo bilingual + nav links + search + auth/avatar + issue strip
-  - [ ] `Footer` — multi-column w/ language selector
-- [ ] `src/App.tsx` — react-router-dom v6 routes scaffold (all pages stubbed)
-- [ ] Routes: `/`, `/map`, `/cultures/:slug`, `/communities/:slug`, `/profiles/:handle`, `/events/:slug`, `/about`
-- [ ] `npm run dev` boots, all 7 routes render placeholder pages w/ working Nav + Footer
+- [x] `mkdir frontend && cd frontend && npm create vite@latest . -- --template react-ts`
+- [x] Prune Vite defaults (`App.css`, default `App.tsx`, demo assets)
+- [x] Install deps:
+  - [x] `tailwindcss postcss autoprefixer`
+  - [x] `@fontsource/fraunces @fontsource/inter @fontsource-variable/noto-serif-devanagari @fontsource/kalam`
+  - [x] `react-router-dom @supabase/supabase-js @tanstack/react-query`
+  - [x] `@turf/simplify d3-geo @types/d3-geo`
+  - [x] `react-hook-form zod`
+  - [x] `lucide-react`
+- [x] `tailwind.config.ts` w/ full theme (colors, fontFamily, fontSize, dark mode `class`)
+- [x] `src/index.css` — `@tailwind` directives + CSS var tokens + font imports
+- [x] `src/lib/theme.ts` — `categoryToColor` map (festival→sindoor, art→haldi, etc.)
+- [x] `src/components/motifs/` — port from `sketch-primitives.jsx`, restyled production-quality:
+  - [x] `Ornament` — diamond, lotus, fish, sun, kolam
+  - [x] `Divider` — line + center motif
+  - [x] `CornerKolam` — corner flourish, 4 positions
+- [x] `src/components/typography/`:
+  - [x] `Bilingual` — EN+Devanagari title (stacked + inline)
+  - [x] `Kicker` — small caps editorial label
+- [x] `src/components/primitives/`:
+  - [x] `Button` — solid / outline / accent / sm variants
+  - [x] `Pill` — chip
+  - [x] `Card` — bordered/parchment variants
+  - [x] `Avatar` — w/ optional ornamental ring
+  - [x] `DateBlock` — month/day stacked block (events)
+  - [x] `Placeholder` — image placeholder (cleaner than wireframe's hatched `wf-ph`)
+- [x] `src/components/chrome/`:
+  - [x] `Nav` — logo bilingual + nav links + search + auth/avatar + issue strip
+  - [x] `Footer` — multi-column w/ language selector
+- [x] `src/App.tsx` — react-router-dom v6 routes scaffold (all pages stubbed)
+- [x] Routes: `/`, `/map`, `/cultures/:slug`, `/communities/:slug`, `/profiles/:handle`, `/events/:slug`, `/about`
+- [x] `npm run dev` boots, all 7 routes render placeholder pages w/ working Nav + Footer
 
 ---
 
@@ -124,48 +124,48 @@ bihar_pro/
 
 **All work in `backend/` folder.**
 
-- [ ] `mkdir backend && cd backend && npm init -y && npm i -D tsx @types/node typescript`
-- [ ] `npx supabase init` → `backend/supabase/config.toml`
-- [ ] `npx supabase start` → local Postgres + Auth + Storage + Studio at `localhost:54323`
-- [ ] `supabase/migrations/0001_init.sql` — tables:
-  - [ ] `places` (hierarchy: state|district|city|landmark, geometry JSONB)
-  - [ ] `cultures` (category, region, period, body MD)
-  - [ ] `symbols` (place_id, culture_id, type, importance)
-  - [ ] `communities` (culture_id, place_id, manifesto MD)
-  - [ ] `community_members` (role, joined_at)
-  - [ ] `profiles` (handle, origin_place_id, current_place_id, languages JSONB, theme_color, profile_no SERIAL — passport ID)
-  - [ ] `posts` (community_id, type, body, attachments JSONB)
-  - [ ] `events` (host_community_id, linked_culture_id, place_id, starts_at, ends_at, parent_event_id, what_to_bring JSONB)
-  - [ ] `event_rsvps` (status: going|interested|none)
-  - [ ] `follows` (target_type, target_id)
-  - [ ] `contributions` (kind, status: pending|approved)
-  - [ ] `journeys` (slug, title_en, title_native, theme_color, summary) — Map V3
-  - [ ] `journey_stops` (journey_id, place_id, position INT, label, body) — Map V3
-  - [ ] `profile_cultures` (profile_id, culture_id, kind: stamped|carried) — Profile V3 stamps
-  - [ ] `profile_featured` (profile_id, target_type, target_id, position) — Profile V1 featured-work merge
-- [ ] `supabase/migrations/0002_rls.sql` — RLS policies:
-  - [ ] read-public: places, cultures, communities, events, posts (where community public)
-  - [ ] write-own: profiles, posts (author = auth.uid()), event_rsvps, follows
-  - [ ] contributions: visible only to author until status='approved'
-- [ ] `supabase/migrations/0003_rpc.sql`:
-  - [ ] `feed_for_user(profile_id)` — joined-communities feed
-  - [ ] `nearby_symbols(lat, lng, radius)` — map clustering
-  - [ ] `culture_with_relations(slug)` — culture + places + communities + practitioners
-- [ ] `backend/scripts/seed-places.ts` — parse `../data/bihar.geojson`, emit SQL inserts for 38 districts
-- [ ] `supabase/seed.sql`:
-  - [ ] 38 district places (from script)
-  - [ ] 12 cultures (Madhubani, Sujani, Manjusha, Thekua, Litti-Chokha, Chhath, Holi, Sama-Chakeva, Maithili, Bhojpuri, Magahi, Sohar)
-  - [ ] 6 communities
-  - [ ] 8 events
-  - [ ] 5 profiles
-- [ ] `supabase/functions/submit-contribution/index.ts` — Edge Function w/ rate limit + validation
-- [ ] `frontend/.env.local` — `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (from `cd backend && npx supabase status`)
-- [ ] `frontend/.env.local.example` checked in
-- [ ] `frontend/src/lib/supabase.ts` — typed client
-- [ ] `frontend/src/data/types.ts` — TS types matching schema (generate via `cd backend && npx supabase gen types typescript --local > ../frontend/src/data/types.ts`)
-- [ ] `frontend/src/data/queries.ts` — react-query hooks per entity
-- [ ] Verify: `supabase db reset` re-applies migrations + seed cleanly
-- [ ] Verify: anon SELECT on cultures works; anon INSERT on profiles fails (RLS)
+- [x] `mkdir backend && cd backend && npm init -y && npm i -D tsx @types/node typescript`
+- [x] `npx supabase init` → `backend/supabase/config.toml`
+- [x] `npx supabase start` → local Postgres + Auth + Storage + Studio at `localhost:54323`
+- [x] `supabase/migrations/0001_init.sql` — tables:
+  - [x] `places` (hierarchy: state|district|city|landmark, geometry JSONB)
+  - [x] `cultures` (category, region, period, body MD)
+  - [x] `symbols` (place_id, culture_id, type, importance)
+  - [x] `communities` (culture_id, place_id, manifesto MD)
+  - [x] `community_members` (role, joined_at)
+  - [x] `profiles` (handle, origin_place_id, current_place_id, languages JSONB, theme_color, profile_no SERIAL — passport ID)
+  - [x] `posts` (community_id, type, body, attachments JSONB)
+  - [x] `events` (host_community_id, linked_culture_id, place_id, starts_at, ends_at, parent_event_id, what_to_bring JSONB)
+  - [x] `event_rsvps` (status: going|interested|none)
+  - [x] `follows` (target_type, target_id)
+  - [x] `contributions` (kind, status: pending|approved)
+  - [x] `journeys` (slug, title_en, title_native, theme_color, summary) — Map V3
+  - [x] `journey_stops` (journey_id, place_id, position INT, label, body) — Map V3
+  - [x] `profile_cultures` (profile_id, culture_id, kind: stamped|carried) — Profile V3 stamps
+  - [x] `profile_featured` (profile_id, target_type, target_id, position) — Profile V1 featured-work merge
+- [x] `supabase/migrations/0002_rls.sql` — RLS policies:
+  - [x] read-public: places, cultures, communities, events, posts (where community public)
+  - [x] write-own: profiles, posts (author = auth.uid()), event_rsvps, follows
+  - [x] contributions: visible only to author until status='approved'
+- [x] `supabase/migrations/0003_rpc.sql`:
+  - [x] `feed_for_user(profile_id)` — joined-communities feed
+  - [x] `nearby_symbols(lat, lng, radius)` — map clustering
+  - [x] `culture_with_relations(slug)` — culture + places + communities + practitioners
+- [x] `backend/scripts/seed-places.ts` — parse `../data/bihar.geojson`, emit SQL inserts for 38 districts
+- [x] `supabase/seed.sql`:
+  - [x] 38 district places (from script)
+  - [x] 12 cultures (Madhubani, Sujani, Manjusha, Thekua, Litti-Chokha, Chhath, Holi, Sama-Chakeva, Maithili, Bhojpuri, Magahi, Sohar)
+  - [x] 6 communities
+  - [x] 8 events
+  - [x] 5 profiles
+- [x] `supabase/functions/submit-contribution/index.ts` — Edge Function w/ rate limit + validation
+- [x] `frontend/.env.local` — `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (from `cd backend && npx supabase status`)
+- [x] `frontend/.env.local.example` checked in
+- [x] `frontend/src/lib/supabase.ts` — typed client
+- [x] `frontend/src/data/types.ts` — TS types matching schema (generate via `cd backend && npx supabase gen types typescript --local > ../frontend/src/data/types.ts`)
+- [x] `frontend/src/data/queries.ts` — react-query hooks per entity
+- [x] Verify: `supabase db reset` re-applies migrations + seed cleanly
+- [x] Verify: anon SELECT on cultures works; anon INSERT on profiles fails (RLS)
 
 ---
 
@@ -175,69 +175,69 @@ Reference: `home-refined.jsx` HomeR1 (`width=1200, minHeight=2600`).
 
 ### Sections (in order)
 
-- [ ] **RHomeNav** — logo (Ornament lotus + "Bihar · बिहार" + "A LIVING ARCHIVE" tag) + nav links + lang switcher + search + sign-in
-- [ ] **Issue strip** — `VOL XII · ISSUE CXXII · वैशाख १९४८` · season banner · `SAT · 24 APR 2026 · DIASPORA · 41 COUNTRIES`
-- [ ] **In this issue** — 5 story-title chips + "↗ all stories"
-- [ ] **Masthead (broadsheet)**:
-  - [ ] CornerKolam tl + tr
-  - [ ] Kicker `The Bihari · since 2024`
-  - [ ] H1 `Bihar, told in pieces` (Fraunces 64px, Devanagari fallback)
-  - [ ] Devanagari subline `बिहार की एक कहानी`
-  - [ ] Lotus divider
-  - [ ] Italic tagline
-- [ ] **Hero — three-column** (`1fr 2fr 1fr`):
-  - [ ] **Left rail — Today**:
-    - [ ] Date card (En + Devanagari date, on-this-day quote, sunrise/sunset)
-    - [ ] Word of the week (Devanagari big, transliteration, def, links)
-    - [ ] Numbers strip (cultures/stories/profiles/countries)
-  - [ ] **Center — main editorial**:
-    - [ ] Kicker `Featured story` (sindoor)
-    - [ ] H1 title w/ inline italic accent word
-    - [ ] Devanagari sub
-    - [ ] Byline `By X · Y min read · Date`
-    - [ ] Hero photo (Placeholder for v1)
-    - [ ] 2-col body w/ drop-cap
-    - [ ] CTA `Read full story →` + `Save`
-  - [ ] **Right rail — Diaspora dispatch**:
-    - [ ] Photo + headline + author origin→current + body lines + links
-    - [ ] Recipe block (title, byline, lines)
-    - [ ] Contribute callout (dashed border, sindoor accent, CTA)
-- [ ] **Chapter I — The land** (map band, gold-tinted bg):
-  - [ ] Kicker + H1 + Devanagari + body lines + 2 CTAs
-  - [ ] Inline `<BiharMap>` preview (right side, ~280px tall)
-  - [ ] Stat line `1,284 places · 38 districts · 41 countries`
-- [ ] **Chapter II — Cultures in season** (`1.6fr 1fr 1fr 1fr`):
-  - [ ] Header + "All N cultures →" CTA
-  - [ ] 1 featured tall card (Madhubani) + 3 standard cards
-  - [ ] Each card: image, kicker (category color), bilingual title, lines, "↗ entry"
-- [ ] **Chapter III — Voices + Calendar** (`1.4fr 1fr`):
-  - [ ] Voices list — 3 quoted profiles w/ avatar + origin → current
-  - [ ] Cultural calendar — 5 event rows w/ DateBlock + RSVP
-- [ ] **Browse by theme** (3×3 chip grid) — Food/Music/Faith/Festivals/Painting/Language/Crafts/Land/History
-- [ ] **Living archive** — recent contributions list (4 items, type tag)
-- [ ] **People to follow** (2-col grid, 4 cards) + **Active communities** (4 rows)
-- [ ] **Closing strip** — divider + bilingual H1 `Add your piece` + 2 CTAs
-- [ ] **Footer** — 5-col w/ brand + 4 link columns + language list
+- [x] **RHomeNav** — logo (Ornament lotus + "Bihar · बिहार" + "A LIVING ARCHIVE" tag) + nav links + lang switcher + search + sign-in
+- [x] **Issue strip** — `VOL XII · ISSUE CXXII · वैशाख १९४८` · season banner · `SAT · 24 APR 2026 · DIASPORA · 41 COUNTRIES`
+- [x] **In this issue** — 5 story-title chips + "↗ all stories"
+- [x] **Masthead (broadsheet)**:
+  - [x] CornerKolam tl + tr
+  - [x] Kicker `The Bihari · since 2024`
+  - [x] H1 `Bihar, told in pieces` (Fraunces 64px, Devanagari fallback)
+  - [x] Devanagari subline `बिहार की एक कहानी`
+  - [x] Lotus divider
+  - [x] Italic tagline
+- [x] **Hero — three-column** (`1fr 2fr 1fr`):
+  - [x] **Left rail — Today**:
+    - [x] Date card (En + Devanagari date, on-this-day quote, sunrise/sunset)
+    - [x] Word of the week (Devanagari big, transliteration, def, links)
+    - [x] Numbers strip (cultures/stories/profiles/countries)
+  - [x] **Center — main editorial**:
+    - [x] Kicker `Featured story` (sindoor)
+    - [x] H1 title w/ inline italic accent word
+    - [x] Devanagari sub
+    - [x] Byline `By X · Y min read · Date`
+    - [x] Hero photo (Placeholder for v1)
+    - [x] 2-col body w/ drop-cap
+    - [x] CTA `Read full story →` + `Save`
+  - [x] **Right rail — Diaspora dispatch**:
+    - [x] Photo + headline + author origin→current + body lines + links
+    - [x] Recipe block (title, byline, lines)
+    - [x] Contribute callout (dashed border, sindoor accent, CTA)
+- [x] **Chapter I — The land** (map band, gold-tinted bg):
+  - [x] Kicker + H1 + Devanagari + body lines + 2 CTAs
+  - [x] Inline `<BiharMap>` preview (right side, ~280px tall)
+  - [x] Stat line `1,284 places · 38 districts · 41 countries`
+- [x] **Chapter II — Cultures in season** (`1.6fr 1fr 1fr 1fr`):
+  - [x] Header + "All N cultures →" CTA
+  - [x] 1 featured tall card (Madhubani) + 3 standard cards
+  - [x] Each card: image, kicker (category color), bilingual title, lines, "↗ entry"
+- [x] **Chapter III — Voices + Calendar** (`1.4fr 1fr`):
+  - [x] Voices list — 3 quoted profiles w/ avatar + origin → current
+  - [x] Cultural calendar — 5 event rows w/ DateBlock + RSVP
+- [x] **Browse by theme** (3×3 chip grid) — Food/Music/Faith/Festivals/Painting/Language/Crafts/Land/History
+- [x] **Living archive** — recent contributions list (4 items, type tag)
+- [x] **People to follow** (2-col grid, 4 cards) + **Active communities** (4 rows)
+- [x] **Closing strip** — divider + bilingual H1 `Add your piece` + 2 CTAs
+- [x] **Footer** — 5-col w/ brand + 4 link columns + language list
 
 ### Behaviors
 
-- [ ] **R2 festival treatment** — LOCKED: dismissible full-width banner above masthead. Build the inner content (season band, 4-day timeline, CTAs) as a self-contained `FestivalSeasonCard` component so the same body can later be dropped into a modal without rewriting if the surface changes. Content = season band w/ ritual-tinted bg + 4-day timeline (for multi-day festivals like Chhath) + CTA `Open the Chhath page →` / `Find a ghat near you`.
-- [ ] R3 conditional: if `auth.user`, swap right rail dispatch w/ "Your dispatch" (followed cultures + community activity)
-- [ ] All bilingual titles use Devanagari +1px optical weight
-- [ ] Hover states on story cards + theme chips
-- [ ] Dark mode pass
+- [x] **R2 festival treatment** — LOCKED: dismissible full-width banner above masthead. Build the inner content (season band, 4-day timeline, CTAs) as a self-contained `FestivalSeasonCard` component so the same body can later be dropped into a modal without rewriting if the surface changes. Content = season band w/ ritual-tinted bg + 4-day timeline (for multi-day festivals like Chhath) + CTA `Open the Chhath page →` / `Find a ghat near you`.
+- [ ] R3 conditional: if `auth.user`, swap right rail dispatch w/ "Your dispatch" (followed cultures + community activity) — DEFERRED to Phase 9 (auth lands there)
+- [x] All bilingual titles use Devanagari +1px optical weight
+- [x] Hover states on story cards + theme chips
+- [ ] Dark mode pass — tokens defined + applied throughout, but no visual QA done yet (defer to Phase 9 dark-mode review)
 
 ### Data needed
 
-- [ ] `featuredStory` (title, dek, author, hero_url, body_md)
-- [ ] `wordOfTheWeek` (term_native, transliteration, definition, lang)
-- [ ] `onThisDay` (year, fact)
-- [ ] `culturesInSeason` (4 cultures, 1 marked featured)
-- [ ] `voices` (3 profiles + selected post_quote)
-- [ ] `upcomingEvents` (5 events w/ place, host community)
-- [ ] `recentContributions` (4 contributions w/ author + type)
-- [ ] `peopleToFollow` (4 profiles w/ badges)
-- [ ] `activeCommunities` (4 w/ member_count + motif)
+- [x] `featuredStory` (title, dek, author, hero_url, body_md)
+- [x] `wordOfTheWeek` (term_native, transliteration, definition, lang)
+- [x] `onThisDay` (year, fact)
+- [x] `culturesInSeason` (4 cultures, 1 marked featured)
+- [x] `voices` (3 profiles + selected post_quote)
+- [x] `upcomingEvents` (5 events w/ place, host community)
+- [x] `recentContributions` (4 contributions w/ author + type)
+- [x] `peopleToFollow` (4 profiles w/ badges)
+- [x] `activeCommunities` (4 w/ member_count + motif)
 
 ---
 
