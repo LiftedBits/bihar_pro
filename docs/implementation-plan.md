@@ -221,7 +221,7 @@ Reference: `home-refined.jsx` HomeR1 (`width=1200, minHeight=2600`).
 
 ### Behaviors
 
-- [ ] **R2 festival treatment** — DECISION DEFERRED: implement as either (a) full-width sticky banner above masthead (dismissible) or (b) modal popup on first visit during festival window. Either way, content = season band w/ ritual-tinted bg + 4-day timeline (for multi-day festivals like Chhath) + CTA `Open the Chhath page →` / `Find a ghat near you`.
+- [ ] **R2 festival treatment** — LOCKED: dismissible full-width banner above masthead. Build the inner content (season band, 4-day timeline, CTAs) as a self-contained `FestivalSeasonCard` component so the same body can later be dropped into a modal without rewriting if the surface changes. Content = season band w/ ritual-tinted bg + 4-day timeline (for multi-day festivals like Chhath) + CTA `Open the Chhath page →` / `Find a ghat near you`.
 - [ ] R3 conditional: if `auth.user`, swap right rail dispatch w/ "Your dispatch" (followed cultures + community activity)
 - [ ] All bilingual titles use Devanagari +1px optical weight
 - [ ] Hover states on story cards + theme chips
@@ -566,7 +566,8 @@ Reference: `event-wireframes.jsx` EventV1 (base) + EventV3 sub-events concept (d
 
 ## Risks / deferred
 
-- Real Bihar imagery (use stock placeholders v1; flag for content team)
+- Real Bihar imagery (use `Placeholder` component v1; flag for content team)
+- Supabase Storage buckets (images, audio) — DEFERRED until first upload surface (Phase 7 profile edit, Phase 9 contribution attachments). Local stack already exposes Storage at `/storage/v1`; enable buckets in `config.toml` `[storage.buckets.*]` when needed. Until then, use `Placeholder` everywhere a hero/portrait would go.
 - UI i18n full translation (scaffold w/ react-i18next, defer translations)
 - Drag-reorder profile (`@dnd-kit/core`, lazy-load)
 - Map perf (38 paths trivial; virtualize symbol layer if needed)
