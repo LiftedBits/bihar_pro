@@ -311,47 +311,46 @@ Reference: `culture-wireframes.jsx` CultV1.
 
 ### Sections
 
-- [ ] **CultNav** (active=Cultures)
-- [ ] **Hero** — themed bg by category (saffron/haldi/terracotta/indigo/peepal):
-  - [ ] CornerKolam tl + tr
-  - [ ] Breadcrumb `CULTURES › ART FORMS › FOLK PAINTING`
-  - [ ] Kicker `Art form · c. 7th century → present`
-  - [ ] Bilingual H1
-  - [ ] Italic tagline
-  - [ ] Pills: region, follower count, community count
-  - [ ] Buttons: Share, Contribute, Follow (accent)
-- [ ] **Pull quote** — center, parchment bg, lotus divider, Fraunces italic, attribution
-- [ ] **Body — 2 col** (`2fr 1fr`):
-  - [ ] **Main column**:
-    - [ ] Origin & overview (drop-cap + lines)
-    - [ ] Fish divider
-    - [ ] Gallery (1 large + 4 small, captions)
-    - [ ] Sun divider
-    - [ ] Deep history timeline (left-rail dotted line, golden dot per event)
-    - [ ] Diamond divider
-    - [ ] Notable practitioners (3-up cards w/ portrait + name + place)
-  - [ ] **Right sidebar**:
-    - [ ] Originating places (pill cards → Map)
-    - [ ] Related communities (cards w/ icon)
-    - [ ] Related cultures (soft-link pills)
-    - [ ] Cultural tags (sub-elements: foods, attire, instruments, deities)
-    - [ ] Contributors + edit history
-- [ ] **Footer nav** — Next/Previous culture in same category
+- [x] **CultNav** (active=Cultures) — shared `Nav` (NavLink active state)
+- [x] **Hero** — themed bg by category (saffron/haldi/terracotta/indigo/peepal):
+  - [x] CornerKolam tl + tr
+  - [x] Breadcrumb `CULTURES › ART FORMS › FOLK PAINTING`
+  - [x] Kicker `Art form · c. 7th century → present`
+  - [x] Bilingual H1
+  - [x] Italic tagline
+  - [x] Pills: region, practitioner count, community count (follower count → practitioner count, since `follows` requires auth — Phase 9)
+  - [x] Buttons: Share, Contribute, Follow (accent) — Follow is local-state only, persistence in Phase 9
+- [x] **Pull quote** — center, parchment bg, lotus divider, Devanagari serif italic, attribution. Per-culture override map for hand-curated quotes; falls back to tagline.
+- [x] **Body — 2 col** (`2fr 1fr`):
+  - [x] **Main column**:
+    - [x] Origin & overview (drop-cap on first paragraph + body_md split)
+    - [x] Fish divider
+    - [x] Gallery (1 large + 4 small placeholders, motif-tinted) — real imagery deferred to content team
+    - [x] Sun divider
+    - [ ] Deep history timeline (left-rail dotted line, golden dot per event) — DEFERRED: no `culture_timeline_entries` schema yet. Add once content team supplies first dataset.
+    - [x] Notable practitioners (3-up cards w/ portrait placeholder + name + tagline)
+  - [x] **Right sidebar**:
+    - [x] Originating places (mini BiharMap + pill cards → Map filter)
+    - [x] Related communities (cards w/ member count + open link)
+    - [x] Related cultures (same category, links + native + tagline + category dot)
+    - [ ] Cultural tags (sub-elements: foods, attire, instruments, deities) — DEFERRED: no schema/data; add `culture_tags` JSONB or join table when first culture editor lands
+    - [ ] Contributors + edit history — DEFERRED: requires `contributions.target` revision history; design with Phase 9 contribute flow
+- [x] **Footer nav** — Next/Previous culture in same category (alphabetical within category)
 
 ### Behaviors
 
-- [ ] Follow toggle persists per user
-- [ ] Drop-cap rendered for first paragraph (CSS `::first-letter`)
-- [ ] Gallery click → lightbox
-- [ ] Category color tints throughout (use `theme.categoryToColor`)
-- [ ] Dark mode: warm parchment becomes clay; haldi becomes brass
+- [x] Follow toggle (local state for v1; persistence in Phase 9 with auth)
+- [x] Drop-cap rendered for first paragraph (Tailwind `first-letter:` utilities)
+- [ ] Gallery click → lightbox — DEFERRED to Phase 9 polish (placeholders only at present)
+- [x] Category color tints throughout (hero bg, kicker, pull-quote attribution, sidebar dots)
+- [ ] Dark mode visual QA — applied via tokens, full QA in Phase 9
 
 ### Data
 
-- [ ] `culture` w/ relations (use `culture_with_relations` RPC)
-- [ ] gallery images (Storage URLs)
-- [ ] timeline events (stored as JSONB on culture or separate `culture_timeline_entries`)
-- [ ] practitioners (profiles where `cultures_practiced` includes culture_id)
+- [x] `culture` w/ relations (use `culture_with_relations` RPC) — typed `CultureWithRelations`
+- [ ] gallery images (Storage URLs) — DEFERRED with Storage buckets per Phase 2 risk note
+- [ ] timeline events (stored as JSONB on culture or separate `culture_timeline_entries`) — DEFERRED (no schema yet)
+- [x] practitioners (profiles via `profile_cultures`) — RPC returns up to 12
 
 ---
 
