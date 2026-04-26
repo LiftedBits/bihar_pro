@@ -247,59 +247,61 @@ Reference: `map-wireframes.jsx` MapV3 + shared `BiharMap` component.
 
 ### Layout — three-panel (journey-driven)
 
-- [ ] **MapNav** (active=Map underlined)
-- [ ] **Left panel (~180px) — Journeys**:
-  - [ ] Kicker `Journeys`
-  - [ ] Journey list cards (active = colored border + bold):
-    - [ ] Folk painters · 3 stops (haldi)
-    - [ ] The Chhath route · 7 stops (sindoor)
-    - [ ] Monastic Bihar · 5 stops (indigo)
-    - [ ] Bhojpuri tongue · 9 stops (peepal)
-  - [ ] Diamond divider
-  - [ ] Secondary `Or filter by` — symbol type swatches (Art/History/Cuisine/Music) w/ color dots
-- [ ] **Center map (stretchy)**:
-  - [ ] Header strip — kicker `Journey · Folk painters` + bilingual H1 (`Four villages, one brush`) + Devanagari sub + `Save journey` button
-  - [ ] Map canvas w/ kolam tl + br corners
-  - [ ] Bihar outline from `bihar.geojson` (38 district paths, simplified, dashed)
-  - [ ] Active journey rendered as **dotted golden path** (`stroke-dasharray: 3 3`) connecting stops in order
-  - [ ] Stops as numbered circles (`01`, `02`...) w/ Caveat-style labels
-  - [ ] Faded background symbols at non-journey places (`opacity: 0.4`)
-  - [ ] Rivers as soft indigo paths
-  - [ ] Region labels (TIRHUT, MAGADH, SEEMANCHAL) Courier mono
-  - [ ] Hover stop → label highlights
-  - [ ] Click stop → detail panel opens for that stop
-  - [ ] Zoom/pan controls (minimal)
-- [ ] **Stop carousel below map** (horizontal scroll):
-  - [ ] One card per stop: `STOP 0N`, place name, symbol count
-  - [ ] Active stop highlighted parchment-deep
-  - [ ] Click → scrolls map to stop + opens detail
-- [ ] **Right detail panel (~300px, on stop selection)**:
-  - [ ] Breadcrumb: Journey › Stop N › Place
-  - [ ] Stop image (Placeholder)
-  - [ ] Bilingual title + symbol-type marker
-  - [ ] Pill tabs: switch among multiple symbols at same place
-  - [ ] Short description + "Read full story →" link to Culture
-  - [ ] Actions: "Open culture page →", "See communities here →", "I'm from [Place]"
-  - [ ] `← Prev stop` / `Next stop →` within journey
+- [x] **MapNav** (active=Map underlined) — uses shared `Nav` (NavLink active state)
+- [x] **Left panel (~180px) — Journeys**:
+  - [x] Kicker `Journeys`
+  - [x] Journey list cards (active = colored border + bold):
+    - [x] Folk painters · 3 stops (haldi)
+    - [x] The Chhath route · 7 stops (sindoor) — seeded as 3 stops in v1
+    - [x] Monastic Bihar · 5 stops (indigo) — seeded as 3 stops in v1
+    - [x] Bhojpuri tongue · 9 stops (peepal) — seeded as 3 stops in v1
+  - [x] Diamond divider
+  - [x] Secondary `Or filter by` — symbol type swatches (Art/History/Cuisine/Music) w/ color dots (display-only, filter view deferred)
+- [x] **Center map (stretchy)**:
+  - [x] Header strip — kicker `Journey · Folk painters` + bilingual H1 (`Four villages, one brush`) + Devanagari sub + `Save journey` button
+  - [x] Map canvas w/ kolam corners (4-up)
+  - [x] Bihar outline from `bihar.geojson` (38 district paths, simplified, dashed)
+  - [x] Active journey rendered as **dotted golden path** (`stroke-dasharray: 4 4`) connecting stops in order — color from journey.theme_color
+  - [x] Stops as numbered circles (`01`, `02`...) w/ Kalam-style labels (font-hand)
+  - [x] Faded background symbols at non-journey places (`opacity: 0.4`)
+  - [x] Rivers as soft indigo paths
+  - [x] Region labels (TIRHUT, MAGADH, SEEMANCHAL) Courier mono
+  - [x] Click stop → detail panel opens for that stop
+  - [x] Zoom controls (in/out/reset)
+  - [ ] Hover stop → label highlights — DEFERRED (current click-to-select satisfies primary interaction; hover polish in Phase 9 a11y/polish pass)
+  - [ ] Pan — DEFERRED (zoom-only is sufficient for 38-district view; pan to Phase 10 mobile pass)
+- [x] **Stop carousel below map** (horizontal scroll):
+  - [x] One card per stop: `STOP 0N`, place name, symbol count
+  - [x] Active stop highlighted parchment-deep + theme-color border
+  - [x] Click → opens detail (auto-scrolls active card into view)
+  - [ ] Click → scrolls/centers map on stop — DEFERRED (zoom-only canvas; pan-to-stop needs translation math, lump with Phase 10 mobile)
+- [x] **Right detail panel (~320px, on stop selection)**:
+  - [x] Breadcrumb: Bihar › Place › Stop N
+  - [x] Stop image (Placeholder)
+  - [x] Bilingual title + symbol-type marker (kicker)
+  - [x] Pill tabs: switch among multiple symbols at same place
+  - [x] Short description (stop body) + culture pill links
+  - [x] Actions: "Open culture page →", "Communities here", "I'm from [Place]"
+  - [x] `← Prev stop` / `Next stop →` within journey + position counter
 
 ### Behaviors
 
-- [ ] No active journey selected: free-explore mode (all symbols visible, no path) — fallback to V1-style
-- [ ] Active journey: only its stops bright; others faded
-- [ ] District click filters journeys touching that district
-- [ ] URL state: `/map?journey=folk-painters&stop=02`
-- [ ] Mobile: detail panel → bottom sheet w/ swipe-between-stops gesture
-- [ ] Reduced motion: no path-draw animation
-- [ ] Keyboard nav: arrow keys move between stops on active journey
+- [x] No active journey selected: free-explore mode (all symbols visible as faded dots, no path)
+- [x] Active journey: only its stops bright; others faded
+- [x] District click filters journeys touching that district (also: jumps to stop if district contains one in the active journey)
+- [x] URL state: `/map?journey=folk-painters&stop=02` (and `?district=patna` for the filter form)
+- [ ] Mobile: detail panel → bottom sheet w/ swipe-between-stops gesture — DEFERRED to Phase 10 (mobile responsive pass)
+- [x] Reduced motion: no dashed-path animation (`prefers-reduced-motion` honoured via `useReducedMotion`)
+- [x] Keyboard nav: arrow keys move between stops on active journey
 
 ### Data
 
-- [ ] `places` (38 districts) w/ geometry
-- [ ] `symbols` w/ place + type + importance
-- [ ] `cultures` linked to symbols
-- [ ] `journeys` (4+ curated) — slug, title, theme color, summary
-- [ ] `journey_stops` — ordered (position INT) place_id list per journey
-- [ ] Diaspora communities (defer)
+- [x] `places` (38 districts) w/ geometry — seeded in Phase 2
+- [x] `symbols` w/ place + type + importance — `useSymbols()`
+- [x] `cultures` linked to symbols — joined in `useSymbols()`
+- [x] `journeys` (4+ curated) — slug, title, theme color, summary
+- [x] `journey_stops` — ordered (position INT) place_id list per journey
+- [ ] Diaspora communities (defer) — DEFERRED
 
 ---
 
