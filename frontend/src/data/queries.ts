@@ -141,7 +141,8 @@ export function useJourneys() {
       const { data, error } = await supabase
         .from("journeys")
         .select(JOURNEY_SELECT)
-        .order("title_en");
+        .order("title_en")
+        .order("position", { referencedTable: "journey_stops", ascending: true });
       if (error) throw error;
       return data;
     },
@@ -158,6 +159,7 @@ export function useJourney(slug: string | undefined) {
         .from("journeys")
         .select(JOURNEY_SELECT)
         .eq("slug", slug!)
+        .order("position", { referencedTable: "journey_stops", ascending: true })
         .maybeSingle();
       if (error) throw error;
       return data;

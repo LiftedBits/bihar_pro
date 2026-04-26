@@ -58,13 +58,10 @@ export function MapPage() {
     [journeys, journeySlug],
   );
 
-  const journeyStops = useMemo(() => {
-    if (!activeJourney) return [];
-    type JourneyStopRow = (typeof activeJourney.stops)[number];
-    return [...(activeJourney.stops ?? [])].sort(
-      (a: JourneyStopRow, b: JourneyStopRow) => a.position - b.position,
-    );
-  }, [activeJourney]);
+  const journeyStops = useMemo(
+    () => activeJourney?.stops ?? [],
+    [activeJourney],
+  );
 
   const journeyDistrictSlugs = useMemo(
     () => new Set(journeyStops.map((s) => s.place?.slug).filter(Boolean) as string[]),
