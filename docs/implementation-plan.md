@@ -360,46 +360,50 @@ Reference: `community-wireframes.jsx` CommV1.
 
 ### Sections (outsider — not joined)
 
-- [ ] **CommNav** (active=Communities)
-- [ ] **Banner** (180px, kolam corners 4-up + diagonal pattern overlay)
-  - [ ] Lotus avatar overlapping bottom-left
-  - [ ] Stamp: `EST · 2023 · PATNA & DIASPORA`
-- [ ] **Header**:
-  - [ ] Kicker `A Community · समुदाय`
-  - [ ] Bilingual H1
-  - [ ] Pills: linked Culture, linked Place, member count + countries
-  - [ ] Buttons: Share, Request to join (accent)
-- [ ] **Lotus divider**
-- [ ] **Story-first section** (`1.5fr 1fr`):
-  - [ ] Manifesto / literary intro (rich text, drop-cap)
-  - [ ] Sidebar: who, where, when, values
-- [ ] **Members preview** (avatars row, `+N more`)
-- [ ] **Recent activity teaser** — 2-3 post titles only (gated)
-- [ ] **Gate**: `Request to join` block w/ values list
+- [x] **CommNav** (active=Communities) — shared `Nav`
+- [x] **Banner** (~180px, kolam corners 4-up + diagonal haldi-stripe overlay)
+  - [x] Lotus avatar overlapping bottom-left
+  - [x] Stamp: `EST · YYYY · PLACE` (top-right, mono)
+- [x] **Header**:
+  - [x] Kicker `A Community · समुदाय`
+  - [x] Bilingual H1
+  - [x] Pills: linked Culture, linked Place, member count
+  - [x] Buttons: Share, Request to join (accent) — local toggle until Phase 9 auth
+- [x] **Lotus divider**
+- [x] **Story-first section** (`1.5fr 1fr`):
+  - [x] Lead-in heading + manifesto with drop-cap + pull-quote (per-community lead/quote map; falls back to manifesto_md)
+  - [x] Values 2x2 grid (4 universal community values for v1)
+  - [x] Gallery 1+4 placeholders ("What we have made")
+  - [x] Sidebar: Rooted in (place + practising), Stewards (founders + mods), Origins (mini BiharMap + top origins), Upcoming events
+  - [x] Insider teaser block (dashed haldi border, "Inside the circle" CTA → join)
+- [x] **Members preview** — covered by Stewards in sidebar; full grid lands in Members tab
+- [x] **Recent activity teaser** — covered by InsiderTeaser invitation
+- [x] **Gate**: `Request to join` block w/ values list
 
 ### Sections (insider — joined)
 
-- [ ] **Tabs**: Feed · Events · Members · Resources · About
-- [ ] **Feed tab**:
-  - [ ] Composer (text/image/audio/event/poll)
-  - [ ] Post cards: author + origin→current, type indicator, content, tagged pills, reactions (`🪔 lit up`, `🎵 felt this`, `↗ comment`, `share`)
-- [ ] **Events tab** — community events list w/ DateBlock
-- [ ] **Members tab** — grid w/ filter by role/origin/activity
-- [ ] **Resources tab** — pinned content
-- [ ] **About tab** — extended description, rules, mod team
+- [x] **Tabs**: Feed · Events · Members · Resources · About
+- [x] **Feed tab**:
+  - [x] Composer (text + image/audio/event/poll action shortcuts)
+  - [x] Post cards: author + origin→current, type pill, content, pin badge, reactions (`🪔 lit up`, `🎵 felt this`, `↗ comment`)
+- [ ] **Events tab** — placeholder for now; full events list in Phase 8 with the Event page work
+- [ ] **Members tab** — placeholder; filter UI lands with auth in Phase 9
+- [ ] **Resources tab** — placeholder; pinned-content schema not modelled yet
+- [x] **About tab** — renders manifesto_md as plain about copy
 
 ### Behaviors
 
-- [ ] Outsider→insider transition on join (RPC `join_community`)
-- [ ] Pinned posts get Madhubani-inspired border
-- [ ] Mod actions visible only to mods
-- [ ] Mobile: sidebar → tabs
+- [x] Outsider→insider transition on join (LOCAL toggle for v1; real `join_community` RPC + auth in Phase 9)
+- [x] Pinned posts get a Madhubani-inspired haldi border (subtle ring shadow)
+- [ ] Mod actions visible only to mods — DEFERRED to Phase 9 (needs auth + role check on `community_members`)
+- [ ] Mobile: sidebar → tabs — DEFERRED to Phase 10 (mobile responsive pass)
 
 ### Data
 
-- [ ] `community` + relations
-- [ ] `community_members` for current user → membership state
-- [ ] `posts` for feed (pagination)
+- [x] `community` + relations (culture + place + member count)
+- [x] `community_members` query w/ profile origin/current
+- [x] `posts` for feed (pinned-first, recency, 10-card window — pagination cursor in Phase 9)
+- [x] Seeded posts so insider feed has content (10 posts across 6 communities)
 
 ---
 

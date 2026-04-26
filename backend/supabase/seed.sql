@@ -375,3 +375,23 @@ update cultures set tags = '["sari","quilt","narrative","women-led","Bhusura"]':
 update cultures set tags = '["Phaguwa","chaita","spring","colour","music"]'::jsonb where slug = 'holi';
 update cultures set tags = '["sister","brother","clay","autumn","Mithila"]'::jsonb where slug = 'sama-chakeva';
 update cultures set tags = '["Magadh","verse","Patna","centre"]'::jsonb where slug = 'magahi';
+
+-- ──────────────────────────────────────────────────────────────
+-- Posts (Phase 6 seed) — a handful so the insider feed has content.
+-- ──────────────────────────────────────────────────────────────
+insert into posts (community_id, author_id, type, body_md, is_pinned)
+select c.id, v.author_id::uuid, v.type, v.body, v.pinned
+from (values
+  ('mithila-painters',     '11111111-1111-1111-1111-111111111111', 'text', 'Working on a kohbar piece for my niece''s wedding next month — sharing progress here.', true),
+  ('mithila-painters',     '44444444-4444-4444-4444-444444444444', 'text', 'Question for the circle: bharni vs. kachni — when do you choose one over the other?', false),
+  ('mithila-painters',     '11111111-1111-1111-1111-111111111111', 'text', 'Pupul Jayakar''s essay on Mithila painting still reads like a love letter. Worth a re-read.', false),
+  ('chhath-volunteers',    '33333333-3333-3333-3333-333333333333', 'text', 'Ulsoor lake (Bangalore) ghat permits secured for Chhath 2026. Volunteer signups open.', true),
+  ('chhath-volunteers',    '22222222-2222-2222-2222-222222222222', 'text', 'Toronto ghat coordinators — please confirm sunrise times so we can publish the schedule.', false),
+  ('bhojpuri-poets',       '22222222-2222-2222-2222-222222222222', 'text', 'Bring one verse of your own — old or new — to next Sunday''s online circle.', false),
+  ('maithili-readers',     '55555555-5555-5555-5555-555555555555', 'text', 'Reading Vidyapati this month. Picked the Banaras edition; recommend a translation?', false),
+  ('biharis-of-bangalore', '22222222-2222-2222-2222-222222222222', 'text', 'Anyone know a pandit-ji for a mundan in HSR layout? Asking for a friend.', false),
+  ('biharis-of-bangalore', '33333333-3333-3333-3333-333333333333', 'text', 'Thekua batch this Sunday — DM for pickup in Indiranagar.', false),
+  ('sujani-stitchers',     '11111111-1111-1111-1111-111111111111', 'text', 'New piece in progress — a sari-back narrative on the 2008 Kosi flood. Feedback welcome.', false)
+) as v(community_slug, author_id, type, body, pinned)
+join communities c on c.slug = v.community_slug
+on conflict do nothing;
