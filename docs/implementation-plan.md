@@ -18,6 +18,54 @@ Stack: Vite + React 18 + TS + Tailwind + Supabase (local Docker via CLI). All 7 
 
 ---
 
+## Repo layout — frontend / backend segregated
+
+Two top-level project folders at repo root. Each owns its own deps, lockfile, env, scripts, and tooling. No shared `package.json` at root (no monorepo tooling yet — keep simple; can promote to pnpm/turbo later if needed).
+
+```
+bihar_pro/
+├── frontend/                      # Vite + React + TS + Tailwind app
+│   ├── src/
+│   ├── public/
+│   ├── package.json
+│   ├── tsconfig.json
+│   ├── vite.config.ts
+│   ├── tailwind.config.ts
+│   ├── postcss.config.js
+│   ├── .env.local                 # VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY
+│   └── .env.local.example
+├── backend/                       # Supabase project — Postgres + Auth + Storage + Edge Functions
+│   ├── supabase/
+│   │   ├── config.toml
+│   │   ├── migrations/
+│   │   ├── functions/
+│   │   └── seed.sql
+│   ├── scripts/
+│   │   └── seed-places.ts         # parses ../data/bihar.geojson → SQL inserts
+│   ├── package.json               # only for seed scripts (tsx, @types/node)
+│   ├── tsconfig.json
+│   └── .env                       # local supabase service key (gitignored)
+├── data/                          # shared raw data, untouched
+│   └── bihar.geojson
+├── docs/
+│   ├── bihari-platform-design-brief.md
+│   └── implementation-plan.md
+├── Bihar pro v2-handoff/          # reference, untouched
+├── .gitignore                     # ignores both frontend/node_modules + backend/node_modules + env files
+└── README.md                      # repo root README pointing to frontend/ and backend/
+```
+
+**Working directories**:
+- Frontend dev: `cd frontend && npm run dev`
+- Backend dev: `cd backend && npx supabase start`, `npx supabase db reset`, `npx supabase functions serve`
+- Seed script: `cd backend && npx tsx scripts/seed-places.ts`
+
+**Frontend → backend wiring**: frontend reads `VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY` from its own `.env.local`. Values come from `supabase status` output in `backend/`. No direct file imports across the two folders.
+
+**Git**: both folders committed in same repo (single repo, segregated folders). PRs may touch one or both — note in PR body which side changed.
+
+---
+
 ## Git workflow — commit + PR every phase
 
 **Mandatory cadence**: every phase ends with a commit + a pull request. No silent local-only progress; every Phase delivers reviewable, mergeable history.
@@ -39,7 +87,9 @@ Stack: Vite + React 18 + TS + Tailwind + Supabase (local Docker via CLI). All 7 
 
 ## Phase 1 — Scaffold + design system
 
-- [ ] `npm create vite@latest . -- --template react-ts`
+**All work in `frontend/` folder.**
+
+- [ ] `mkdir frontend && cd frontend && npm create vite@latest . -- --template react-ts`
 - [ ] Prune Vite defaults (`App.css`, default `App.tsx`, demo assets)
 - [ ] Install deps:
   - [ ] `tailwindcss postcss autoprefixer`
@@ -76,7 +126,10 @@ Stack: Vite + React 18 + TS + Tailwind + Supabase (local Docker via CLI). All 7 
 
 ## Phase 2 — Supabase backend + seed
 
-- [ ] `npx supabase init` → `supabase/config.toml`
+**All work in `backend/` folder.**
+
+- [ ] `mkdir backend && cd backend && npm init -y && npm i -D tsx @types/node typescript`
+- [ ] `npx supabase init` → `backend/supabase/config.toml`
 - [ ] `npx supabase start` → local Postgres + Auth + Storage + Studio at `localhost:54323`
 - [ ] `supabase/migrations/0001_init.sql` — tables:
   - [ ] `places` (hierarchy: state|district|city|landmark, geometry JSONB)
@@ -102,7 +155,7 @@ Stack: Vite + React 18 + TS + Tailwind + Supabase (local Docker via CLI). All 7 
   - [ ] `feed_for_user(profile_id)` — joined-communities feed
   - [ ] `nearby_symbols(lat, lng, radius)` — map clustering
   - [ ] `culture_with_relations(slug)` — culture + places + communities + practitioners
-- [ ] `scripts/seed-places.ts` — parse `data/bihar.geojson`, emit SQL inserts for 38 districts
+- [ ] `backend/scripts/seed-places.ts` — parse `../data/bihar.geojson`, emit SQL inserts for 38 districts
 - [ ] `supabase/seed.sql`:
   - [ ] 38 district places (from script)
   - [ ] 12 cultures (Madhubani, Sujani, Manjusha, Thekua, Litti-Chokha, Chhath, Holi, Sama-Chakeva, Maithili, Bhojpuri, Magahi, Sohar)
@@ -110,11 +163,11 @@ Stack: Vite + React 18 + TS + Tailwind + Supabase (local Docker via CLI). All 7 
   - [ ] 8 events
   - [ ] 5 profiles
 - [ ] `supabase/functions/submit-contribution/index.ts` — Edge Function w/ rate limit + validation
-- [ ] `.env.local` — `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (from `supabase status`)
-- [ ] `.env.local.example` checked in
-- [ ] `src/lib/supabase.ts` — typed client
-- [ ] `src/data/types.ts` — TS types matching schema (generate via `supabase gen types typescript`)
-- [ ] `src/data/queries.ts` — react-query hooks per entity
+- [ ] `frontend/.env.local` — `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (from `cd backend && npx supabase status`)
+- [ ] `frontend/.env.local.example` checked in
+- [ ] `frontend/src/lib/supabase.ts` — typed client
+- [ ] `frontend/src/data/types.ts` — TS types matching schema (generate via `cd backend && npx supabase gen types typescript --local > ../frontend/src/data/types.ts`)
+- [ ] `frontend/src/data/queries.ts` — react-query hooks per entity
 - [ ] Verify: `supabase db reset` re-applies migrations + seed cleanly
 - [ ] Verify: anon SELECT on cultures works; anon INSERT on profiles fails (RLS)
 

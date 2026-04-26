@@ -1,0 +1,318 @@
+/* Bihari Platform — Low-fi Wireframe System
+   Sketchy, handwritten, restrained color. Motif placeholders included. */
+
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Kalam:wght@300;400;700&family=Architects+Daughter&family=Noto+Serif+Devanagari:wght@400;500;700&family=Noto+Sans+Devanagari:wght@400;500&display=swap');
+
+:root {
+  --wf-ink: #1a1916;
+  --wf-ink-2: #4a4540;
+  --wf-ink-3: #8a837c;
+  --wf-paper: #faf7f0;
+  --wf-paper-2: #f4efe3;
+  --wf-line: #2b2724;
+  --wf-line-soft: #8a837c;
+  --wf-accent: #b8432e;   /* sindoor — sparingly */
+  --wf-gold: #b8863a;     /* haldi — motif accents only */
+  --wf-indigo: #3a4a73;
+  --wf-green: #667d52;
+  --wf-annotate: #b8432e;
+  --wf-sketch: #1a1916;
+
+  --wf-font-hand: 'Kalam', 'Architects Daughter', cursive;
+  --wf-font-note: 'Caveat', cursive;
+  --wf-font-deva: 'Noto Serif Devanagari', serif;
+  --wf-font-ui: 'Kalam', 'Architects Daughter', cursive;
+
+  --wf-r: 2px;
+  --wf-gap: 12px;
+}
+
+/* Density */
+.wf[data-density="compact"] { --wf-gap: 8px; font-size: 13px; }
+.wf[data-density="spacious"] { --wf-gap: 18px; font-size: 15px; }
+
+.wf {
+  font-family: var(--wf-font-hand);
+  color: var(--wf-ink);
+  background: var(--wf-paper);
+  line-height: 1.35;
+  font-size: 14px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Paper texture via subtle noise */
+.wf-paper {
+  background:
+    radial-gradient(1200px 800px at 20% 10%, rgba(184,134,58,0.04), transparent 60%),
+    radial-gradient(900px 700px at 90% 90%, rgba(58,74,115,0.03), transparent 60%),
+    var(--wf-paper);
+}
+
+/* Sketchy borders — slightly jittered double stroke feel */
+.wf-box {
+  border: 1.5px solid var(--wf-line);
+  border-radius: var(--wf-r);
+  position: relative;
+}
+.wf-box.soft { border: 1.2px solid var(--wf-line-soft); }
+.wf-box.dashed { border-style: dashed; }
+.wf-box.double::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border: 1px solid var(--wf-line);
+  border-radius: calc(var(--wf-r) + 1px);
+  pointer-events: none;
+  opacity: 0.35;
+}
+
+/* Placeholder image: hatched lines diagonal */
+.wf-ph {
+  background:
+    repeating-linear-gradient(135deg,
+      transparent 0 7px,
+      rgba(26,25,22,0.25) 7px 8px);
+  border: 1.5px solid var(--wf-line);
+  border-radius: var(--wf-r);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--wf-ink-2);
+  font-family: 'Courier New', monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.wf-ph::before,
+.wf-ph::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: inherit;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.wf-ph.no-hatch { background: var(--wf-paper-2); }
+.wf-ph.crossed::after {
+  background:
+    linear-gradient(to top right, transparent calc(50% - 0.6px), rgba(26,25,22,0.35), transparent calc(50% + 0.6px)),
+    linear-gradient(to bottom right, transparent calc(50% - 0.6px), rgba(26,25,22,0.35), transparent calc(50% + 0.6px));
+  border: none;
+}
+
+.wf-ph-label {
+  background: var(--wf-paper);
+  padding: 2px 6px;
+  border: 1px solid var(--wf-line);
+  border-radius: 2px;
+  font-size: 10px;
+  z-index: 1;
+}
+
+/* Text lines (greeking) */
+.wf-line {
+  height: 8px;
+  background: var(--wf-ink-3);
+  opacity: 0.55;
+  border-radius: 2px;
+  margin: 4px 0;
+}
+.wf-line.sm { height: 6px; opacity: 0.4; }
+.wf-line.lg { height: 12px; opacity: 0.7; }
+.wf-line.w-90 { width: 90%; }
+.wf-line.w-80 { width: 80%; }
+.wf-line.w-70 { width: 70%; }
+.wf-line.w-60 { width: 60%; }
+.wf-line.w-50 { width: 50%; }
+.wf-line.w-40 { width: 40%; }
+.wf-line.w-30 { width: 30%; }
+.wf-line.w-25 { width: 25%; }
+
+/* Headings (actual text, just slightly handwritten) */
+.wf-h {
+  font-family: var(--wf-font-hand);
+  font-weight: 700;
+  color: var(--wf-ink);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+.wf-h.h1 { font-size: 34px; }
+.wf-h.h2 { font-size: 22px; }
+.wf-h.h3 { font-size: 17px; }
+.wf-h.h4 { font-size: 14px; }
+
+.wf-kicker {
+  font-family: var(--wf-font-hand);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--wf-ink-2);
+}
+
+.wf-deva {
+  font-family: var(--wf-font-deva);
+  color: var(--wf-ink);
+}
+
+.wf-hand {
+  font-family: var(--wf-font-note);
+  color: var(--wf-annotate);
+  font-size: 17px;
+  line-height: 1.1;
+}
+
+/* Buttons: pill outlines */
+.wf-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1.5px solid var(--wf-line);
+  border-radius: 99px;
+  font-family: var(--wf-font-hand);
+  font-size: 13px;
+  background: var(--wf-paper);
+  color: var(--wf-ink);
+  white-space: nowrap;
+}
+.wf-btn.solid { background: var(--wf-ink); color: var(--wf-paper); }
+.wf-btn.accent { border-color: var(--wf-accent); color: var(--wf-accent); }
+.wf-btn.sm { padding: 3px 9px; font-size: 11px; }
+.wf-btn.square { border-radius: var(--wf-r); }
+
+.wf-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border: 1px solid var(--wf-line-soft);
+  border-radius: 99px;
+  font-size: 11px;
+  background: var(--wf-paper);
+  color: var(--wf-ink-2);
+  white-space: nowrap;
+}
+
+/* Divider: ornamental, line-motif */
+.wf-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0;
+  color: var(--wf-gold);
+}
+.wf-divider::before,
+.wf-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.6;
+}
+.wf-divider-motif {
+  font-size: 14px;
+  letter-spacing: 2px;
+}
+
+/* Motif placeholders: drawn as small SVG hints. Simple diamonds. */
+.wf-motif {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--wf-gold);
+}
+
+/* Annotation notes (handwritten arrows/labels) */
+.wf-note {
+  position: absolute;
+  font-family: var(--wf-font-note);
+  color: var(--wf-annotate);
+  font-size: 16px;
+  line-height: 1.05;
+  max-width: 170px;
+  pointer-events: none;
+  z-index: 4;
+  transform: rotate(-2deg);
+}
+.wf[data-annot="off"] .wf-note,
+.wf[data-annot="off"] .wf-arrow { display: none; }
+
+.wf-arrow {
+  position: absolute;
+  pointer-events: none;
+  z-index: 3;
+  color: var(--wf-annotate);
+}
+
+/* Small utility */
+.wf-row { display: flex; }
+.wf-col { display: flex; flex-direction: column; }
+.wf-center { display: flex; align-items: center; justify-content: center; }
+
+/* Scrollbars hidden inside artboards */
+.wf *::-webkit-scrollbar { display: none; }
+.wf * { scrollbar-width: none; }
+
+/* Avatar circle */
+.wf-avatar {
+  border-radius: 50%;
+  background: var(--wf-paper-2);
+  border: 1.5px solid var(--wf-line);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--wf-ink-2);
+  font-family: 'Courier New', monospace;
+  font-size: 10px;
+  flex-shrink: 0;
+}
+
+/* Tag / chip row */
+.wf-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+
+/* Map-specific: dotted region */
+.wf-region {
+  stroke: var(--wf-line);
+  stroke-width: 1.2;
+  fill: var(--wf-paper-2);
+  stroke-dasharray: 3 2;
+}
+
+/* Cultural motif placeholder block */
+.wf-motif-block {
+  border: 1px dashed var(--wf-gold);
+  color: var(--wf-gold);
+  padding: 4px 8px;
+  border-radius: 2px;
+  font-family: 'Courier New', monospace;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Stamped label (corner metadata) */
+.wf-stamp {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  font-family: 'Courier New', monospace;
+  font-size: 9px;
+  color: var(--wf-ink-3);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  z-index: 2;
+}
+
+/* Callout boxes */
+.wf-callout {
+  border-left: 2px solid var(--wf-gold);
+  padding: 6px 10px;
+  background: rgba(184,134,58,0.06);
+  font-family: var(--wf-font-hand);
+  font-style: italic;
+}

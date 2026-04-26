@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>Bihari Platform — Wireframes</title>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link rel="stylesheet" href="wireframe.css"/>
+<style>
+  html, body { margin:0; padding:0; background:#f0eee9; font-family: system-ui, sans-serif; }
+  #root { width:100vw; height:100vh; }
+  /* Tweaks panel */
+  .tweaks {
+    position:fixed; bottom:16px; right:16px;
+    background:#faf7f0; border:1.5px solid #1a1916;
+    padding:12px 14px; z-index:1000; font-family:'Kalam', cursive;
+    min-width:220px; box-shadow: 0 6px 18px rgba(0,0,0,0.14);
+    display:none;
+  }
+  .tweaks.open { display:block; }
+  .tweaks h3 { margin:0 0 8px; font-size:14px; text-transform:uppercase; letter-spacing:0.15em; font-weight:700;}
+  .tweak-row { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:4px 0; font-size:13px;}
+  .tweak-btns { display:flex; gap:4px;}
+  .tweak-btns button {
+    font-family:'Kalam', cursive; font-size:11px; padding:3px 8px;
+    border:1px solid #1a1916; background:#faf7f0; cursor:pointer; border-radius:99px;
+  }
+  .tweak-btns button.active { background:#1a1916; color:#faf7f0;}
+  .tweaks-toggle {
+    position:fixed; bottom:16px; right:16px; z-index:999;
+    font-family:'Kalam', cursive; font-size:13px; padding:6px 12px;
+    border:1.5px solid #1a1916; background:#faf7f0; cursor:pointer; border-radius:99px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+  }
+  .tweaks.open + .tweaks-toggle { display:none; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel" src="sketch-primitives.jsx"></script>
+<script type="text/babel" src="home-wireframes.jsx"></script>
+<script type="text/babel" src="home-mobile-wireframes.jsx"></script>
+<script type="text/babel" src="map-wireframes.jsx"></script>
+<script type="text/babel" src="community-wireframes.jsx"></script>
+<script type="text/babel" src="culture-wireframes.jsx"></script>
+<script type="text/babel" src="profile-wireframes.jsx"></script>
+<script type="text/babel" src="event-wireframes.jsx"></script>
+<script type="text/babel" src="home-refined.jsx"></script>
+<script type="text/babel" src="design-canvas.jsx"></script>
+
+<script type="text/babel" data-presets="react">
+const { useState, useEffect } = React;
+
+// Load persisted tweaks — EDITMODE block
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "annotations": "on",
+  "density": "normal",
+  "viewport": "desktop"
+}/*EDITMODE-END*/;
+
+function App() {
+  const [annot, setAnnot] = useState(TWEAK_DEFAULTS.annotations);
+  const [density, setDensity] = useState(TWEAK_DEFAULTS.density);
+  const [viewport, setViewport] = useState(TWEAK_DEFAULTS.viewport);
+  const [tweaksOpen, setTweaksOpen] = useState(false);
+  const [editMode, setEditMode] = useState(false);
+
+  useEffect(() => {
+    const handler = (e) => {
+      if (!e.data) return;
+      if (e.data.type === '__activate_edit_mode') { setEditMode(true); setTweaksOpen(true); }
+      if (e.data.type === '__deactivate_edit_mode') { setEditMode(false); setTweaksOpen(false); }
+    };
+    window.addEventListener('message', handler);
+    window.parent.postMessage({type:'__edit_mode_available'}, '*');
+    return () => window.removeEventListener('message', handler);
+  }, []);
+
+  const persist = (k, v) => {
+    window.parent.postMessage({type:'__edit_mode_set_keys', edits:{[k]:v}}, '*');
+  };
+
+  // Apply data attrs to wrapper
+  const wfAttrs = { 'data-annot': annot, 'data-density': density };
+
+  // Wrap everything. We pass these attrs by mutating a CSS var globally.
+  useEffect(() => {
+    document.body.dataset.annot = annot;
+    document.body.dataset.density = density;
+    // Apply to all .wf elements
+    document.querySelectorAll('.wf').forEach(el => {
+      el.dataset.annot = annot;
+      el.dataset.density = density;
+    });
+  }, [annot, density]);
+
+  const isMobile = viewport === 'mobile';
+
+  // Shared artboard widths
+  const W = isMobile ? 360 : 1100;
+  const MAP_W = isMobile ? 360 : 1200;
+  const H_HOME = isMobile ? 1500 : 1700;
+  const H_MAP = isMobile ? 720 : 820;
+  const H_COMM = isMobile ? 1250 : 1450;
+
+  return (
+    <>
+      <DesignCanvas>
+        <DCSection id="home-refined" title="Home — Refined · बिहार की कहानी" subtitle="Deep dive · 3 refined directions, desktop only">
+          <DCArtboard id="home-r1" label="R1 · Front Page Refined — pushed asymmetric collage, full broadsheet" width={1200} height={2600}>
+            <HomeR1/>
+          </DCArtboard>
+          <DCArtboard id="home-r2" label="R2 · Today in Bihar — festival/season-aware, page reshapes" width={1200} height={2400}>
+            <HomeR2/>
+          </DCArtboard>
+          <DCArtboard id="home-r3" label="R3 · Your Bihar — logged-in personal newspaper" width={1200} height={2400}>
+            <HomeR3/>
+          </DCArtboard>
+        </DCSection>
+
+        <DCSection id="home" title="Home · बिहार की कहानी (initial)" subtitle="Original 3 variations · for comparison">
+          <DCArtboard id="home-v1" label="V1 · The Broadsheet — single reading spine, chaptered" width={W} height={H_HOME}>
+            {isMobile ? <HomeV1Mobile/> : <HomeV1/>}
+          </DCArtboard>
+          <DCArtboard id="home-v2" label="V2 · Asymmetric Collage — varied column widths, rhythm" width={W} height={H_HOME}>
+            {isMobile ? <HomeV2Mobile/> : <HomeV2/>}
+          </DCArtboard>
+          <DCArtboard id="home-v3" label="V3 · Chaptered Narrative — numbered scenes, one image each" width={W} height={H_HOME}>
+            {isMobile ? <HomeV3Mobile/> : <HomeV3/>}
+          </DCArtboard>
+        </DCSection>
+
+        <DCSection id="map" title="Map · नक्शा" subtitle="3-panel (filter · map · detail) · 3 variations">
+          <DCArtboard id="map-v1" label="V1 · Editorial Map — warm paper, hand-drawn corners" width={MAP_W} height={H_MAP}>
+            {isMobile ? <MapMobile variant="v1"/> : <MapV1/>}
+          </DCArtboard>
+          <DCArtboard id="map-v2" label="V2 · Atlas Spread — indexed, precise, reference-style" width={MAP_W} height={H_MAP}>
+            {isMobile ? <MapMobile variant="v2"/> : <MapV2/>}
+          </DCArtboard>
+          <DCArtboard id="map-v3" label="V3 · Journey Map — threaded routes between stops" width={MAP_W} height={H_MAP}>
+            {isMobile ? <MapMobile variant="v3"/> : <MapV3/>}
+          </DCArtboard>
+        </DCSection>
+
+        <DCSection id="community" title="Community · समुदाय" subtitle="Intro-first — stories visible to outsiders, feed behind the door">
+          <DCArtboard id="comm-v1" label="V1 · Introduction First — feed locked behind join" width={W} height={H_COMM}>
+            {isMobile ? <CommMobile/> : <CommV1/>}
+          </DCArtboard>
+          <DCArtboard id="comm-v2" label="V2 · Living Portrait — intro + muted pulse preview" width={W} height={H_COMM}>
+            {isMobile ? <CommMobile/> : <CommV2/>}
+          </DCArtboard>
+          <DCArtboard id="comm-v3" label="V3 · The Threshold — invitation letter with a visible door" width={W} height={H_COMM + 150}>
+            {isMobile ? <CommMobile/> : <CommV3/>}
+          </DCArtboard>
+        </DCSection>
+
+        <DCSection id="culture" title="Culture · संस्कृति" subtitle="Entry pages in a living cultural atlas · 3 variations">
+          <DCArtboard id="cult-v1" label="V1 · Encyclopedia Entry — authoritative, 2-column reading" width={W} height={isMobile?1400:1800}>
+            {isMobile ? <CultMobile/> : <CultV1/>}
+          </DCArtboard>
+          <DCArtboard id="cult-v2" label="V2 · Living Scroll — chaptered, immersive storytelling" width={W} height={isMobile?1400:1800}>
+            {isMobile ? <CultMobile/> : <CultV2/>}
+          </DCArtboard>
+          <DCArtboard id="cult-v3" label="V3 · Atlas of Threads — web of connections up front" width={W} height={isMobile?1400:1700}>
+            {isMobile ? <CultMobile/> : <CultV3/>}
+          </DCArtboard>
+        </DCSection>
+
+        <DCSection id="profile" title="Profile · परिचय" subtitle="Origin & identity first · customizable modular · 3 variations">
+          <DCArtboard id="prof-v1" label="V1 · Origin as the Page — place dominates, portfolio secondary" width={W} height={isMobile?1200:1500}>
+            {isMobile ? <ProfMobile/> : <ProfV1 ownView={false}/>}
+          </DCArtboard>
+          <DCArtboard id="prof-v2" label="V2 · Modular Grid — drag-rearrangeable tiles (own view)" width={W} height={isMobile?1200:1500}>
+            {isMobile ? <ProfMobile/> : <ProfV2 ownView={true}/>}
+          </DCArtboard>
+          <DCArtboard id="prof-v3" label="V3 · Passport / Journal — bilingual identity card + stamps" width={W} height={isMobile?1200:1500}>
+            {isMobile ? <ProfMobile/> : <ProfV3/>}
+          </DCArtboard>
+        </DCSection>
+
+        <DCSection id="event" title="Event · आयोजन" subtitle="Rooted in festival/ritual context · 3 variations">
+          <DCArtboard id="event-v1" label="V1 · Classic Event — cover, details, attendees" width={W} height={isMobile?1000:1100}>
+            {isMobile ? <EventMobile/> : <EventV1/>}
+          </DCArtboard>
+          <DCArtboard id="event-v2" label="V2 · Invitation Letter — formal, bordered, bilingual" width={W} height={isMobile?1000:1100}>
+            {isMobile ? <EventMobile/> : <EventV2/>}
+          </DCArtboard>
+          <DCArtboard id="event-v3" label="V3 · Ritual Context — four-day Chhath timeline" width={W} height={isMobile?1000:1100}>
+            {isMobile ? <EventMobile/> : <EventV3/>}
+          </DCArtboard>
+        </DCSection>
+
+        <DCSection id="global" title="Global components" subtitle="Nav, search, auth, footer, empty states, toasts">
+          <DCArtboard id="global-all" label="System pieces · one canvas" width={W} height={1700}>
+            <GlobalComponents/>
+          </DCArtboard>
+        </DCSection>
+      </DesignCanvas>
+
+      {/* Tweaks panel */}
+      {!tweaksOpen && (
+        <button className="tweaks-toggle" onClick={() => setTweaksOpen(true)}>⚙ Tweaks</button>
+      )}
+      <div className={`tweaks ${tweaksOpen ? 'open' : ''}`}>
+        <div style={{display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:8}}>
+          <h3>Tweaks</h3>
+          <button onClick={()=>setTweaksOpen(false)} style={{border:'none', background:'transparent', cursor:'pointer', fontSize:16}}>×</button>
+        </div>
+        <div className="tweak-row">
+          <span>Annotations</span>
+          <div className="tweak-btns">
+            <button className={annot==='on'?'active':''} onClick={()=>{setAnnot('on'); persist('annotations','on');}}>on</button>
+            <button className={annot==='off'?'active':''} onClick={()=>{setAnnot('off'); persist('annotations','off');}}>off</button>
+          </div>
+        </div>
+        <div className="tweak-row">
+          <span>Density</span>
+          <div className="tweak-btns">
+            <button className={density==='compact'?'active':''} onClick={()=>{setDensity('compact'); persist('density','compact');}}>compact</button>
+            <button className={density==='normal'?'active':''} onClick={()=>{setDensity('normal'); persist('density','normal');}}>normal</button>
+            <button className={density==='spacious'?'active':''} onClick={()=>{setDensity('spacious'); persist('density','spacious');}}>spacious</button>
+          </div>
+        </div>
+        <div className="tweak-row">
+          <span>Viewport</span>
+          <div className="tweak-btns">
+            <button className={viewport==='desktop'?'active':''} onClick={()=>{setViewport('desktop'); persist('viewport','desktop');}}>desktop</button>
+            <button className={viewport==='mobile'?'active':''} onClick={()=>{setViewport('mobile'); persist('viewport','mobile');}}>mobile</button>
+          </div>
+        </div>
+        <div style={{marginTop:8, fontSize:11, color:'#8a837c', fontFamily:'Courier New, monospace', letterSpacing:'0.05em'}}>
+          25 wireframes · home refined ★ · home · map · community · culture · profile · event · global
+        </div>
+      </div>
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
