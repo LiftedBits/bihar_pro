@@ -66,17 +66,17 @@ bihar_pro/
 
 ---
 
-## Git workflow — commit local, user handles push + PR
+## Git workflow — agent commits on main, user handles push
 
-**Split of responsibilities**: the agent does all the local git work — branch, commits, clean working tree at end of phase. The **user pushes the branch and opens the PR** themselves. The agent does not push, does not run `gh`, does not create PRs.
+**Split of responsibilities**: the agent commits directly on `main` in incremental, build-clean checkpoints. The **user handles `git push`** (and any branching / PR review they want) themselves. The agent does not push, does not run `gh`, does not branch per phase.
 
-- **Branch per phase**: `phase-1-scaffold`, `phase-2-supabase`, `phase-3-home`, `phase-4-map`, `phase-5-culture`, `phase-6-community`, `phase-7-profile`, `phase-8-event`, `phase-9-globals`, `phase-10-mobile`. Branch from `main` (or previous phase branch if not merged yet).
-- **Commit incrementally within a phase** at meaningful checkpoints (e.g. "add tailwind config", "port motifs", "build Nav+Footer"). Don't squash a whole phase into one commit. Each commit must build cleanly (`npm run dev` boots, no TS errors).
-- **End-of-phase handoff**: agent reports branch name, commit list, deviations, open questions, and a suggested PR title + body. User runs `git push -u origin <branch>` and opens the PR themselves. Suggested title: `Phase N — <title>` (e.g. `Phase 1 — Scaffold + design system`). Suggested body: bulleted summary of what landed, the completed checklist items (copy from this doc), deviations + open questions, test plan.
-- **Don't proceed to next phase until user confirms the PR is open / merged** — the agent waits on user to start Phase N+1. If user requests changes mid-review, agent pushes more commits to the same branch (still local commits; user pushes).
-- **Mid-phase pivots**: if scope grows mid-phase (new schema, new component), commit current state, note it in the end-of-phase report. Don't pile unrelated changes into one PR.
+- **Work on `main` directly.** No phase branches. Each phase is a sequence of commits on `main`.
+- **Commit incrementally within a phase** at meaningful checkpoints (e.g. "add tailwind config", "port motifs", "build Nav+Footer"). Don't squash a whole phase into one commit. Each commit must build cleanly (`npm run dev` boots, no TS errors; backend migrations apply without error).
+- **End-of-phase handoff**: agent reports the commits added, deviations, open questions, and a short summary the user can paste into a PR description if they choose to push to a branch instead.
+- **Don't proceed to next phase until user says so.** If user requests changes mid-review, agent pushes more commits on `main`.
+- **Mid-phase pivots**: if scope grows mid-phase (new schema, new component), commit current state and call it out in the end-of-phase report. Don't bundle unrelated changes into one commit.
 - **Commit message style**: present-tense imperative subject (`add tailwind theme tokens`, not `added` or `adds`). Body explains *why* when non-obvious. Include `Co-Authored-By: Claude Opus 4.7 <noreply@anthropic.com>` per repo convention.
-- **Never force-push** to `main`. Force-push to phase branch OK only if user requests rebase.
+- **Never force-push, never reset `main`** unless user explicitly requests it.
 - **Hooks**: never bypass with `--no-verify`. Fix root cause if pre-commit hook fails.
 
 ---
