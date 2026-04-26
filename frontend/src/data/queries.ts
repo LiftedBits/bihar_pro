@@ -145,3 +145,64 @@ export function useJourneys() {
     staleTime: 5 * 60_000,
   });
 }
+
+// ──────────────────────────────────────────────────────────────
+// Home page aggregates
+// ──────────────────────────────────────────────────────────────
+export function useActiveCommunities(limit = 4) {
+  return useQuery({
+    queryKey: ["communities", "active", limit],
+    queryFn: async () => {
+      // Pull each community with a member-count subquery via PostgREST aggregate.
+      const { data, error } = await supabase
+        .from("communities")
+        .select(
+          "id, slug, name_en, name_native, tagline, members:community_members(count)",
+        )
+        .eq("is_public", true)
+        .limit(limit);
+      if (error) throw error;
+      return (data ?? []).map((c) => ({
+        id: c.id,
+        slug: c.slug,
+        name_en: c.name_en,
+        name_native: c.name_native,
+        tagline: c.tagline,
+        member_count: c.members?.[0]?.count ?? 0,
+      }));
+    },
+  });
+}
+
+export function useFeaturedProfiles(limit = 4) {
+  return useQuery({
+    queryKey: ["profiles", "featured", limit],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select(
+          "id, handle, name_en, name_native, tagline, theme_color, avatar_url, origin:places!profiles_origin_place_id_fkey(name_en), current:places!profiles_current_place_id_fkey(name_en)",
+        )
+        .order("profile_no")
+        .limit(limit);
+      if (error) throw error;
+      return data;
+    },
+  });
+}
+
+export function useRecentContributions(limit = 4) {
+  return useQuery({
+    queryKey: ["contributions", "recent", limit],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("contributions")
+        .select("id, kind, payload, created_at, author:profiles(handle, name_en)")
+        .eq("status", "approved")
+        .order("created_at", { ascending: false })
+        .limit(limit);
+      if (error) throw error;
+      return data;
+    },
+  });
+}
