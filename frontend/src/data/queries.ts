@@ -31,6 +31,8 @@ export interface CultureWithRelations {
   theme_color: string | null;
   hero_url: string | null;
   tags: string[];
+  featured_quote_md: string | null;
+  featured_quote_attribution: string | null;
   places: {
     id: string;
     slug: string;
@@ -96,6 +98,11 @@ export function useDistricts() {
 // ──────────────────────────────────────────────────────────────
 // Communities
 // ──────────────────────────────────────────────────────────────
+export interface CommunityValue {
+  title: string;
+  body: string;
+}
+
 export function useCommunity(slug: string | undefined) {
   return useQuery({
     queryKey: ["community", slug],
@@ -110,7 +117,14 @@ export function useCommunity(slug: string | undefined) {
         .single();
       if (error) throw error;
       const member_count = data?.members?.[0]?.count ?? 0;
-      return { ...data, member_count };
+      return { ...data, member_count } as typeof data & {
+        member_count: number;
+        lead_en: string | null;
+        lead_native: string | null;
+        featured_quote_md: string | null;
+        featured_quote_attribution: string | null;
+        values_jsonb: CommunityValue[];
+      };
     },
   });
 }

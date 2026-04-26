@@ -18,14 +18,6 @@ import { categoryPlural, categoryToColor } from "../lib/theme";
 import type { CultureCategory } from "../lib/theme";
 import { Kicker } from "../components/typography";
 
-const QUOTE_FALLBACKS: Record<string, { quote: string; attribution: string }> = {
-  madhubani: {
-    quote:
-      "A painting is not decoration — it is the wall remembering a wedding, a harvest, a god who came to visit.",
-    attribution: "Sita Devi · 1972",
-  },
-};
-
 export function CulturePage() {
   const { slug } = useParams<{ slug: string }>();
   const { data: culture, isLoading, error } = useCultureWithRelations(slug);
@@ -87,9 +79,11 @@ export function CulturePage() {
 
   const cat = culture.category as CultureCategory;
   const themeColor = culture.theme_color ?? categoryToColor[cat] ?? "#C9933C";
-  const quote = QUOTE_FALLBACKS[culture.slug] ?? {
-    quote: culture.tagline ?? culture.name_en,
-    attribution: culture.region ? `From ${culture.region}` : "Bihari archive",
+  const quote = {
+    quote: culture.featured_quote_md ?? culture.tagline ?? culture.name_en,
+    attribution:
+      culture.featured_quote_attribution ??
+      (culture.region ? `From ${culture.region}` : "Bihari archive"),
   };
 
   return (

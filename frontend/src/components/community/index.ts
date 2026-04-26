@@ -6,6 +6,7 @@ export {
   MadeGallery,
   InsiderTeaser,
 } from "./CommunityStory";
+export type { ValueItem } from "./CommunityStory";
 export {
   RootedIn,
   Stewards,

@@ -42,19 +42,22 @@ export function Introduction({ leadEn, manifesto, pullQuote }: IntroductionProps
   );
 }
 
-const VALUES: { title: string; body: string }[] = [
-  { title: "Credit the line", body: "No painting without its lineage." },
-  { title: "Teach, don't guard", body: "Every question deserves a brush." },
-  { title: "Dignity, indoors and out", body: "No condescension — to anyone." },
-  { title: "Bilingual by breath", body: "English and the mother tongue, equally carried." },
-];
+export interface ValueItem {
+  title: string;
+  body: string;
+}
 
-export function Values() {
+interface ValuesProps {
+  values: ValueItem[];
+}
+
+export function Values({ values }: ValuesProps) {
+  if (values.length === 0) return null;
   return (
     <section>
       <Kicker>Our values · मूल्य</Kicker>
       <ul className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
-        {VALUES.map((v, i) => (
+        {values.map((v, i) => (
           <li
             key={v.title}
             className="border border-line/70 dark:border-line/30 bg-parchment dark:bg-charcoal/70 px-4 py-3"

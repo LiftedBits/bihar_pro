@@ -22,38 +22,16 @@ import {
   PostCard,
   SimplePlaceholderTab,
 } from "../components/community";
-import type { CommunityTab, StewardData, UpcomingEventLite } from "../components/community";
+import type {
+  CommunityTab,
+  StewardData,
+  UpcomingEventLite,
+  ValueItem,
+} from "../components/community";
 import { Divider } from "../components/motifs";
 import { Kicker } from "../components/typography";
 import { categoryToColor } from "../lib/theme";
 import type { CultureCategory } from "../lib/theme";
-
-const COMMUNITY_LEAD: Record<string, { lead: string; quote?: string }> = {
-  "mithila-painters": {
-    lead: "Lines, first passed from grandmother to bride.",
-    quote:
-      "We are painters. We are also the walls, the daughters, the patient. This is the company we keep.",
-  },
-  "biharis-of-bangalore": {
-    lead: "A thousand kitchens that smell like home.",
-    quote:
-      "We share Litti recipes, rent leads, and Chhath ghat locations. We also remember each other's parents' names.",
-  },
-  "bhojpuri-poets": {
-    lead: "A tongue that walked across oceans, gathered into verse.",
-  },
-  "chhath-volunteers": {
-    lead: "At every shoreline, the same sun.",
-    quote:
-      "We cut the sugarcane. We tie the bamboo. We stand knee-deep in November water so the sun can watch us remember.",
-  },
-  "maithili-readers": {
-    lead: "A language is read into existence each generation.",
-  },
-  "sujani-stitchers": {
-    lead: "Each quilt remembers a story, stitched by the hands that lived it.",
-  },
-};
 
 export function CommunityPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -131,9 +109,12 @@ export function CommunityPage() {
     categoryToColor[(community.culture?.category as CultureCategory) ?? "art"] ??
     "#C9933C";
 
-  const lead = COMMUNITY_LEAD[community.slug] ?? {
-    lead: community.tagline ?? `Welcome to ${community.name_en}.`,
-  };
+  const leadEn =
+    community.lead_en ?? community.tagline ?? `Welcome to ${community.name_en}.`;
+  const pullQuote = community.featured_quote_md ?? undefined;
+  const values: ValueItem[] = Array.isArray(community.values_jsonb)
+    ? (community.values_jsonb as ValueItem[])
+    : [];
 
   const placeSlug = community.place?.slug ?? null;
   const placeName = community.place?.name_en ?? null;
@@ -235,15 +216,19 @@ export function CommunityPage() {
         <div className="grid grid-cols-1 lg:grid-cols-[1.5fr_1fr] gap-10 px-10 lg:px-16 pt-4 pb-12">
           <div className="min-w-0 space-y-7">
             <Introduction
-              leadEn={lead.lead}
+              leadEn={leadEn}
               manifesto={
                 community.manifesto_md ??
                 `${community.name_en} is a community within the Bihari Platform.`
               }
-              pullQuote={lead.quote}
+              pullQuote={pullQuote}
             />
-            <Divider motif="diamond" />
-            <Values />
+            {values.length > 0 && (
+              <>
+                <Divider motif="diamond" />
+                <Values values={values} />
+              </>
+            )}
             <Divider motif="fish" />
             <MadeGallery />
             <InsiderTeaser onJoin={() => setIsJoined(true)} />
