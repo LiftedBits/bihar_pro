@@ -1,0 +1,524 @@
+# Bihari Platform — Implementation Plan & Checklist
+
+Tracking doc for building the polished Bihari Platform from `Bihar pro v2-handoff/` wireframes + `bihari-platform-design-brief.md`.
+
+Stack: Vite + React 18 + TS + Tailwind + Supabase (local Docker via CLI). All 7 page types.
+
+## Variant choices
+
+| Page | Variant | Notes |
+|---|---|---|
+| Home | **R1 — Front Page Refined** + R2 festival banner/popup (decision deferred — banner vs modal) | R1 broadsheet primary; festival treatment from R2 layered when in-season |
+| Map | **V3 — Journey Map** | threaded routes between stops (Folk painters, Chhath route, Monastic Bihar, Bhojpuri tongue); category filter secondary |
+| Community | **V1 — Introduction First** | feed gated behind join |
+| Culture | **V1 — Encyclopedia Entry** | classic linear authoritative |
+| Profile | **V3 — Passport / Journal** + featured-work block from V1 | passport-card identity + culture stamps + journal entries + V1's pinned featured work |
+| Event | **V1 — Classic** + sub-events concept from V3 | classic cover/details/RSVP, with optional sub-events list (e.g. Chhath's 4 days) |
+| Global | All 8 components | nav, search, auth, footer, empty, loader, toasts, language |
+
+---
+
+## Git workflow — commit + PR every phase
+
+**Mandatory cadence**: every phase ends with a commit + a pull request. No silent local-only progress; every Phase delivers reviewable, mergeable history.
+
+- **Branch per phase**: `phase-1-scaffold`, `phase-2-supabase`, `phase-3-home`, `phase-4-map`, `phase-5-culture`, `phase-6-community`, `phase-7-profile`, `phase-8-event`, `phase-9-globals`, `phase-10-mobile`. Branch from `main` (or previous phase branch if not merged yet).
+- **Commit incrementally within a phase** at meaningful checkpoints (e.g. "add tailwind config", "port motifs", "build Nav+Footer"). Don't squash a whole phase into one commit. Each commit must build cleanly (`npm run dev` boots, no TS errors).
+- **PR at end of phase**:
+  - Title: `Phase N — <title>` (e.g. `Phase 1 — Scaffold + design system`)
+  - Body: bulleted summary of what landed, screenshots/videos of any visual work, the checklist-items completed (copy from `docs/implementation-plan.md`), notes on deviations + open questions, test plan
+  - Link the next phase as a draft "next up" PR if helpful
+- **Don't proceed to next phase until current PR is opened.** User reviews + merges. If user requests changes, push to the same branch.
+- **Mid-phase pivots**: if scope grows mid-phase (new schema, new component), commit current state, note it in PR body. Don't pile unrelated changes into one PR.
+- **Commit message style**: present-tense imperative subject (`add tailwind theme tokens`, not `added` or `adds`). Body explains *why* when non-obvious. Include `Co-Authored-By: Claude Opus 4.7 <noreply@anthropic.com>` per repo convention.
+- **Push to remote** (`git push -u origin <branch>`) and open PR via `gh pr create`. Don't merge yourself — wait for user.
+- **Never force-push** to `main`. Force-push to phase branch OK only if user requests rebase.
+- **Hooks**: never bypass with `--no-verify`. Fix root cause if pre-commit hook fails.
+
+---
+
+## Phase 1 — Scaffold + design system
+
+- [ ] `npm create vite@latest . -- --template react-ts`
+- [ ] Prune Vite defaults (`App.css`, default `App.tsx`, demo assets)
+- [ ] Install deps:
+  - [ ] `tailwindcss postcss autoprefixer`
+  - [ ] `@fontsource/fraunces @fontsource/inter @fontsource-variable/noto-serif-devanagari @fontsource/kalam`
+  - [ ] `react-router-dom @supabase/supabase-js @tanstack/react-query`
+  - [ ] `@turf/simplify d3-geo @types/d3-geo`
+  - [ ] `react-hook-form zod`
+  - [ ] `lucide-react`
+- [ ] `tailwind.config.ts` w/ full theme (colors, fontFamily, fontSize, dark mode `class`)
+- [ ] `src/index.css` — `@tailwind` directives + CSS var tokens + font imports
+- [ ] `src/lib/theme.ts` — `categoryToColor` map (festival→sindoor, art→haldi, etc.)
+- [ ] `src/components/motifs/` — port from `sketch-primitives.jsx`, restyled production-quality:
+  - [ ] `Ornament` — diamond, lotus, fish, sun, kolam
+  - [ ] `Divider` — line + center motif
+  - [ ] `CornerKolam` — corner flourish, 4 positions
+- [ ] `src/components/typography/`:
+  - [ ] `Bilingual` — EN+Devanagari title (stacked + inline)
+  - [ ] `Kicker` — small caps editorial label
+- [ ] `src/components/primitives/`:
+  - [ ] `Button` — solid / outline / accent / sm variants
+  - [ ] `Pill` — chip
+  - [ ] `Card` — bordered/parchment variants
+  - [ ] `Avatar` — w/ optional ornamental ring
+  - [ ] `DateBlock` — month/day stacked block (events)
+  - [ ] `Placeholder` — image placeholder (cleaner than wireframe's hatched `wf-ph`)
+- [ ] `src/components/chrome/`:
+  - [ ] `Nav` — logo bilingual + nav links + search + auth/avatar + issue strip
+  - [ ] `Footer` — multi-column w/ language selector
+- [ ] `src/App.tsx` — react-router-dom v6 routes scaffold (all pages stubbed)
+- [ ] Routes: `/`, `/map`, `/cultures/:slug`, `/communities/:slug`, `/profiles/:handle`, `/events/:slug`, `/about`
+- [ ] `npm run dev` boots, all 7 routes render placeholder pages w/ working Nav + Footer
+
+---
+
+## Phase 2 — Supabase backend + seed
+
+- [ ] `npx supabase init` → `supabase/config.toml`
+- [ ] `npx supabase start` → local Postgres + Auth + Storage + Studio at `localhost:54323`
+- [ ] `supabase/migrations/0001_init.sql` — tables:
+  - [ ] `places` (hierarchy: state|district|city|landmark, geometry JSONB)
+  - [ ] `cultures` (category, region, period, body MD)
+  - [ ] `symbols` (place_id, culture_id, type, importance)
+  - [ ] `communities` (culture_id, place_id, manifesto MD)
+  - [ ] `community_members` (role, joined_at)
+  - [ ] `profiles` (handle, origin_place_id, current_place_id, languages JSONB, theme_color, profile_no SERIAL — passport ID)
+  - [ ] `posts` (community_id, type, body, attachments JSONB)
+  - [ ] `events` (host_community_id, linked_culture_id, place_id, starts_at, ends_at, parent_event_id, what_to_bring JSONB)
+  - [ ] `event_rsvps` (status: going|interested|none)
+  - [ ] `follows` (target_type, target_id)
+  - [ ] `contributions` (kind, status: pending|approved)
+  - [ ] `journeys` (slug, title_en, title_native, theme_color, summary) — Map V3
+  - [ ] `journey_stops` (journey_id, place_id, position INT, label, body) — Map V3
+  - [ ] `profile_cultures` (profile_id, culture_id, kind: stamped|carried) — Profile V3 stamps
+  - [ ] `profile_featured` (profile_id, target_type, target_id, position) — Profile V1 featured-work merge
+- [ ] `supabase/migrations/0002_rls.sql` — RLS policies:
+  - [ ] read-public: places, cultures, communities, events, posts (where community public)
+  - [ ] write-own: profiles, posts (author = auth.uid()), event_rsvps, follows
+  - [ ] contributions: visible only to author until status='approved'
+- [ ] `supabase/migrations/0003_rpc.sql`:
+  - [ ] `feed_for_user(profile_id)` — joined-communities feed
+  - [ ] `nearby_symbols(lat, lng, radius)` — map clustering
+  - [ ] `culture_with_relations(slug)` — culture + places + communities + practitioners
+- [ ] `scripts/seed-places.ts` — parse `data/bihar.geojson`, emit SQL inserts for 38 districts
+- [ ] `supabase/seed.sql`:
+  - [ ] 38 district places (from script)
+  - [ ] 12 cultures (Madhubani, Sujani, Manjusha, Thekua, Litti-Chokha, Chhath, Holi, Sama-Chakeva, Maithili, Bhojpuri, Magahi, Sohar)
+  - [ ] 6 communities
+  - [ ] 8 events
+  - [ ] 5 profiles
+- [ ] `supabase/functions/submit-contribution/index.ts` — Edge Function w/ rate limit + validation
+- [ ] `.env.local` — `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (from `supabase status`)
+- [ ] `.env.local.example` checked in
+- [ ] `src/lib/supabase.ts` — typed client
+- [ ] `src/data/types.ts` — TS types matching schema (generate via `supabase gen types typescript`)
+- [ ] `src/data/queries.ts` — react-query hooks per entity
+- [ ] Verify: `supabase db reset` re-applies migrations + seed cleanly
+- [ ] Verify: anon SELECT on cultures works; anon INSERT on profiles fails (RLS)
+
+---
+
+## Phase 3 — Home page (R1 broadsheet)
+
+Reference: `home-refined.jsx` HomeR1 (`width=1200, minHeight=2600`).
+
+### Sections (in order)
+
+- [ ] **RHomeNav** — logo (Ornament lotus + "Bihar · बिहार" + "A LIVING ARCHIVE" tag) + nav links + lang switcher + search + sign-in
+- [ ] **Issue strip** — `VOL XII · ISSUE CXXII · वैशाख १९४८` · season banner · `SAT · 24 APR 2026 · DIASPORA · 41 COUNTRIES`
+- [ ] **In this issue** — 5 story-title chips + "↗ all stories"
+- [ ] **Masthead (broadsheet)**:
+  - [ ] CornerKolam tl + tr
+  - [ ] Kicker `The Bihari · since 2024`
+  - [ ] H1 `Bihar, told in pieces` (Fraunces 64px, Devanagari fallback)
+  - [ ] Devanagari subline `बिहार की एक कहानी`
+  - [ ] Lotus divider
+  - [ ] Italic tagline
+- [ ] **Hero — three-column** (`1fr 2fr 1fr`):
+  - [ ] **Left rail — Today**:
+    - [ ] Date card (En + Devanagari date, on-this-day quote, sunrise/sunset)
+    - [ ] Word of the week (Devanagari big, transliteration, def, links)
+    - [ ] Numbers strip (cultures/stories/profiles/countries)
+  - [ ] **Center — main editorial**:
+    - [ ] Kicker `Featured story` (sindoor)
+    - [ ] H1 title w/ inline italic accent word
+    - [ ] Devanagari sub
+    - [ ] Byline `By X · Y min read · Date`
+    - [ ] Hero photo (Placeholder for v1)
+    - [ ] 2-col body w/ drop-cap
+    - [ ] CTA `Read full story →` + `Save`
+  - [ ] **Right rail — Diaspora dispatch**:
+    - [ ] Photo + headline + author origin→current + body lines + links
+    - [ ] Recipe block (title, byline, lines)
+    - [ ] Contribute callout (dashed border, sindoor accent, CTA)
+- [ ] **Chapter I — The land** (map band, gold-tinted bg):
+  - [ ] Kicker + H1 + Devanagari + body lines + 2 CTAs
+  - [ ] Inline `<BiharMap>` preview (right side, ~280px tall)
+  - [ ] Stat line `1,284 places · 38 districts · 41 countries`
+- [ ] **Chapter II — Cultures in season** (`1.6fr 1fr 1fr 1fr`):
+  - [ ] Header + "All N cultures →" CTA
+  - [ ] 1 featured tall card (Madhubani) + 3 standard cards
+  - [ ] Each card: image, kicker (category color), bilingual title, lines, "↗ entry"
+- [ ] **Chapter III — Voices + Calendar** (`1.4fr 1fr`):
+  - [ ] Voices list — 3 quoted profiles w/ avatar + origin → current
+  - [ ] Cultural calendar — 5 event rows w/ DateBlock + RSVP
+- [ ] **Browse by theme** (3×3 chip grid) — Food/Music/Faith/Festivals/Painting/Language/Crafts/Land/History
+- [ ] **Living archive** — recent contributions list (4 items, type tag)
+- [ ] **People to follow** (2-col grid, 4 cards) + **Active communities** (4 rows)
+- [ ] **Closing strip** — divider + bilingual H1 `Add your piece` + 2 CTAs
+- [ ] **Footer** — 5-col w/ brand + 4 link columns + language list
+
+### Behaviors
+
+- [ ] **R2 festival treatment** — DECISION DEFERRED: implement as either (a) full-width sticky banner above masthead (dismissible) or (b) modal popup on first visit during festival window. Either way, content = season band w/ ritual-tinted bg + 4-day timeline (for multi-day festivals like Chhath) + CTA `Open the Chhath page →` / `Find a ghat near you`.
+- [ ] R3 conditional: if `auth.user`, swap right rail dispatch w/ "Your dispatch" (followed cultures + community activity)
+- [ ] All bilingual titles use Devanagari +1px optical weight
+- [ ] Hover states on story cards + theme chips
+- [ ] Dark mode pass
+
+### Data needed
+
+- [ ] `featuredStory` (title, dek, author, hero_url, body_md)
+- [ ] `wordOfTheWeek` (term_native, transliteration, definition, lang)
+- [ ] `onThisDay` (year, fact)
+- [ ] `culturesInSeason` (4 cultures, 1 marked featured)
+- [ ] `voices` (3 profiles + selected post_quote)
+- [ ] `upcomingEvents` (5 events w/ place, host community)
+- [ ] `recentContributions` (4 contributions w/ author + type)
+- [ ] `peopleToFollow` (4 profiles w/ badges)
+- [ ] `activeCommunities` (4 w/ member_count + motif)
+
+---
+
+## Phase 4 — Map page (V3 Journey Map)
+
+Reference: `map-wireframes.jsx` MapV3 + shared `BiharMap` component.
+
+### Layout — three-panel (journey-driven)
+
+- [ ] **MapNav** (active=Map underlined)
+- [ ] **Left panel (~180px) — Journeys**:
+  - [ ] Kicker `Journeys`
+  - [ ] Journey list cards (active = colored border + bold):
+    - [ ] Folk painters · 3 stops (haldi)
+    - [ ] The Chhath route · 7 stops (sindoor)
+    - [ ] Monastic Bihar · 5 stops (indigo)
+    - [ ] Bhojpuri tongue · 9 stops (peepal)
+  - [ ] Diamond divider
+  - [ ] Secondary `Or filter by` — symbol type swatches (Art/History/Cuisine/Music) w/ color dots
+- [ ] **Center map (stretchy)**:
+  - [ ] Header strip — kicker `Journey · Folk painters` + bilingual H1 (`Four villages, one brush`) + Devanagari sub + `Save journey` button
+  - [ ] Map canvas w/ kolam tl + br corners
+  - [ ] Bihar outline from `bihar.geojson` (38 district paths, simplified, dashed)
+  - [ ] Active journey rendered as **dotted golden path** (`stroke-dasharray: 3 3`) connecting stops in order
+  - [ ] Stops as numbered circles (`01`, `02`...) w/ Caveat-style labels
+  - [ ] Faded background symbols at non-journey places (`opacity: 0.4`)
+  - [ ] Rivers as soft indigo paths
+  - [ ] Region labels (TIRHUT, MAGADH, SEEMANCHAL) Courier mono
+  - [ ] Hover stop → label highlights
+  - [ ] Click stop → detail panel opens for that stop
+  - [ ] Zoom/pan controls (minimal)
+- [ ] **Stop carousel below map** (horizontal scroll):
+  - [ ] One card per stop: `STOP 0N`, place name, symbol count
+  - [ ] Active stop highlighted parchment-deep
+  - [ ] Click → scrolls map to stop + opens detail
+- [ ] **Right detail panel (~300px, on stop selection)**:
+  - [ ] Breadcrumb: Journey › Stop N › Place
+  - [ ] Stop image (Placeholder)
+  - [ ] Bilingual title + symbol-type marker
+  - [ ] Pill tabs: switch among multiple symbols at same place
+  - [ ] Short description + "Read full story →" link to Culture
+  - [ ] Actions: "Open culture page →", "See communities here →", "I'm from [Place]"
+  - [ ] `← Prev stop` / `Next stop →` within journey
+
+### Behaviors
+
+- [ ] No active journey selected: free-explore mode (all symbols visible, no path) — fallback to V1-style
+- [ ] Active journey: only its stops bright; others faded
+- [ ] District click filters journeys touching that district
+- [ ] URL state: `/map?journey=folk-painters&stop=02`
+- [ ] Mobile: detail panel → bottom sheet w/ swipe-between-stops gesture
+- [ ] Reduced motion: no path-draw animation
+- [ ] Keyboard nav: arrow keys move between stops on active journey
+
+### Data
+
+- [ ] `places` (38 districts) w/ geometry
+- [ ] `symbols` w/ place + type + importance
+- [ ] `cultures` linked to symbols
+- [ ] `journeys` (4+ curated) — slug, title, theme color, summary
+- [ ] `journey_stops` — ordered (position INT) place_id list per journey
+- [ ] Diaspora communities (defer)
+
+---
+
+## Phase 5 — Culture page (V1 Encyclopedia Entry)
+
+Reference: `culture-wireframes.jsx` CultV1.
+
+### Sections
+
+- [ ] **CultNav** (active=Cultures)
+- [ ] **Hero** — themed bg by category (saffron/haldi/terracotta/indigo/peepal):
+  - [ ] CornerKolam tl + tr
+  - [ ] Breadcrumb `CULTURES › ART FORMS › FOLK PAINTING`
+  - [ ] Kicker `Art form · c. 7th century → present`
+  - [ ] Bilingual H1
+  - [ ] Italic tagline
+  - [ ] Pills: region, follower count, community count
+  - [ ] Buttons: Share, Contribute, Follow (accent)
+- [ ] **Pull quote** — center, parchment bg, lotus divider, Fraunces italic, attribution
+- [ ] **Body — 2 col** (`2fr 1fr`):
+  - [ ] **Main column**:
+    - [ ] Origin & overview (drop-cap + lines)
+    - [ ] Fish divider
+    - [ ] Gallery (1 large + 4 small, captions)
+    - [ ] Sun divider
+    - [ ] Deep history timeline (left-rail dotted line, golden dot per event)
+    - [ ] Diamond divider
+    - [ ] Notable practitioners (3-up cards w/ portrait + name + place)
+  - [ ] **Right sidebar**:
+    - [ ] Originating places (pill cards → Map)
+    - [ ] Related communities (cards w/ icon)
+    - [ ] Related cultures (soft-link pills)
+    - [ ] Cultural tags (sub-elements: foods, attire, instruments, deities)
+    - [ ] Contributors + edit history
+- [ ] **Footer nav** — Next/Previous culture in same category
+
+### Behaviors
+
+- [ ] Follow toggle persists per user
+- [ ] Drop-cap rendered for first paragraph (CSS `::first-letter`)
+- [ ] Gallery click → lightbox
+- [ ] Category color tints throughout (use `theme.categoryToColor`)
+- [ ] Dark mode: warm parchment becomes clay; haldi becomes brass
+
+### Data
+
+- [ ] `culture` w/ relations (use `culture_with_relations` RPC)
+- [ ] gallery images (Storage URLs)
+- [ ] timeline events (stored as JSONB on culture or separate `culture_timeline_entries`)
+- [ ] practitioners (profiles where `cultures_practiced` includes culture_id)
+
+---
+
+## Phase 6 — Community page (V1 Introduction First)
+
+Reference: `community-wireframes.jsx` CommV1.
+
+### Sections (outsider — not joined)
+
+- [ ] **CommNav** (active=Communities)
+- [ ] **Banner** (180px, kolam corners 4-up + diagonal pattern overlay)
+  - [ ] Lotus avatar overlapping bottom-left
+  - [ ] Stamp: `EST · 2023 · PATNA & DIASPORA`
+- [ ] **Header**:
+  - [ ] Kicker `A Community · समुदाय`
+  - [ ] Bilingual H1
+  - [ ] Pills: linked Culture, linked Place, member count + countries
+  - [ ] Buttons: Share, Request to join (accent)
+- [ ] **Lotus divider**
+- [ ] **Story-first section** (`1.5fr 1fr`):
+  - [ ] Manifesto / literary intro (rich text, drop-cap)
+  - [ ] Sidebar: who, where, when, values
+- [ ] **Members preview** (avatars row, `+N more`)
+- [ ] **Recent activity teaser** — 2-3 post titles only (gated)
+- [ ] **Gate**: `Request to join` block w/ values list
+
+### Sections (insider — joined)
+
+- [ ] **Tabs**: Feed · Events · Members · Resources · About
+- [ ] **Feed tab**:
+  - [ ] Composer (text/image/audio/event/poll)
+  - [ ] Post cards: author + origin→current, type indicator, content, tagged pills, reactions (`🪔 lit up`, `🎵 felt this`, `↗ comment`, `share`)
+- [ ] **Events tab** — community events list w/ DateBlock
+- [ ] **Members tab** — grid w/ filter by role/origin/activity
+- [ ] **Resources tab** — pinned content
+- [ ] **About tab** — extended description, rules, mod team
+
+### Behaviors
+
+- [ ] Outsider→insider transition on join (RPC `join_community`)
+- [ ] Pinned posts get Madhubani-inspired border
+- [ ] Mod actions visible only to mods
+- [ ] Mobile: sidebar → tabs
+
+### Data
+
+- [ ] `community` + relations
+- [ ] `community_members` for current user → membership state
+- [ ] `posts` for feed (pagination)
+
+---
+
+## Phase 7 — Profile page (V3 Passport / Journal + V1 featured work)
+
+Reference: `profile-wireframes.jsx` ProfV3 (base) + ProfV1 (featured-work block merged in).
+
+### Sections
+
+- [ ] **ProfNav**
+- [ ] **Header strip** (indigo-tinted bg):
+  - [ ] Kicker `An identity · परिचय` (indigo)
+  - [ ] Stamp: `BIHARI PLATFORM · PROFILE CARD · NO. 00341` (Courier mono)
+- [ ] **Passport card** (border:2px indigo, parchment-deep bg, 4 kolam corners):
+  - [ ] 3-col grid: photo / details / metadata
+  - [ ] **Photo column**: 110×130 framed photo box + `PHOTO` Courier label
+  - [ ] **Details column**:
+    - [ ] `NAME / नाम` + bilingual H3
+    - [ ] `KNOWN FOR` + italic tagline
+    - [ ] `ORIGIN / मूल` + bilingual place
+    - [ ] `NOW / अभी` + bilingual place
+    - [ ] `LANGUAGES` + pill row (मैथिली / भोजपुरी / हिन्दी / English)
+  - [ ] **Metadata column** (right):
+    - [ ] `ISSUED · Mon YYYY` + `NO · NNNNN` Courier mono
+    - [ ] Sun motif stamp (dashed sindoor border, 60×60)
+- [ ] **Cultures stamped** — 6-col grid:
+  - [ ] Each stamp: dashed border (category color), tilted (`rotate(-2deg)/1deg/-1deg/2deg/-1deg/1deg`), motif + category label + bilingual name
+- [ ] **Fish divider**
+- [ ] **Journal entries + Communities** (2-col):
+  - [ ] **Left** — `Journal entries · recent`:
+    - [ ] List items (title + media-type/duration Courier sub)
+  - [ ] **Right** — `Communities` (list w/ membership status) + `Links · बाहर` external links
+- [ ] **Featured work** (merged from V1) — 2-up pinned items:
+  - [ ] Each card: image placeholder + bold title + Courier media/duration meta
+- [ ] **Achievements** (from V1) — 5-up coin-style badges (border, motif, label)
+- [ ] **Recent activity timeline** — posts/joins/follows/contributions
+
+### Behaviors
+
+- [ ] Other-user view = read-only
+- [ ] Own view: edit-pencil hover affordances on passport card sections
+- [ ] Tilted stamps respect `prefers-reduced-motion` (drop rotation)
+- [ ] Click culture stamp → Culture page
+- [ ] `profile_no` is sequential SERIAL stamp ID
+
+### Data
+
+- [ ] `profile` + origin/current places + languages JSONB
+- [ ] `profile_cultures` (kind=stamped) — 6 stamps
+- [ ] `profile_featured` — pinned posts/contributions
+- [ ] `journal_entries` — recent author posts/contributions (RPC)
+- [ ] `communities_joined`
+- [ ] `external_links` (column on profiles, JSONB array of `{label, url}`)
+- [ ] `achievements`
+- [ ] `recent_activity` (RPC)
+
+---
+
+## Phase 8 — Event page (V1 Classic + sub-events from V3)
+
+Reference: `event-wireframes.jsx` EventV1 (base) + EventV3 sub-events concept (day-by-day timeline + what-to-bring).
+
+### V1 base — Classic
+
+- [ ] EventNav
+- [ ] Cover image full-bleed (280px)
+- [ ] Header (`2fr 1fr`):
+  - [ ] **Main**:
+    - [ ] Kicker `Festival · Chhath` (category color)
+    - [ ] Bilingual H1
+    - [ ] Meta row: 📅 date, 📍 location, 🪔 host
+    - [ ] RSVP buttons: Going (count) / Interested (count) / Can't make it / Add to calendar / Share
+    - [ ] Sun divider + About body
+    - [ ] Quote callout (sindoor border)
+    - [ ] Diamond divider + Location map snippet (linked to Map page)
+  - [ ] **Sidebar**:
+    - [ ] Hosted by (community card w/ ornament + member count)
+    - [ ] Linked culture
+    - [ ] Attendees (avatar grid + `+N more` + origin breakdown Courier mono)
+
+### Sub-events block (from V3, conditional when `event.children.length > 0`)
+
+- [ ] Section divider + kicker `Day-by-day · दिन-प्रति-दिन` (or `Schedule` if non-festival)
+- [ ] Horizontal grid (N children, dashed connecting line at top):
+  - [ ] Per child: numbered circle (current day = sindoor accent), card with:
+    - [ ] Kicker `Day N · Date`
+    - [ ] Bilingual H3 sub-event name
+    - [ ] Italic short description
+    - [ ] If active sub-event: `This is the event` accent pill
+- [ ] Click sub-event → navigate to `/events/<child-slug>` (child events are full events too)
+
+### Optional "What to bring" block (when `event.what_to_bring` non-null)
+
+- [ ] Kicker `What to bring · क्या लाएँ`
+- [ ] 2-col bilingual checklist (dashed-border items, checkbox left + EN/Devanagari label)
+- [ ] CTA `Full list & recipe →`
+
+### Behaviors
+
+- [ ] Parent festival event auto-shows sub-events timeline
+- [ ] Sub-event has back-link to parent
+- [ ] Current day determined by `now` vs sub-event `starts_at`
+- [ ] RSVP at parent level cascades intent (or per-day RSVP if user opts in)
+
+### Data
+
+- [ ] `event` + linked culture + host community + place
+- [ ] `event.parent_event_id` — for sub-events; null = top-level
+- [ ] `event.what_to_bring` — JSONB array of `{en, native, optional?: bool}`
+- [ ] `event_rsvps` — counts + current user state
+- [ ] Attendee origin breakdown (RPC)
+- [ ] Children query: `SELECT * FROM events WHERE parent_event_id = :id ORDER BY starts_at`
+
+---
+
+## Phase 9 — Globals + dark mode + a11y
+
+- [ ] **SearchModal** — Cmd+K activation, unified search across places/cultures/communities/profiles, results grouped w/ motif icons
+- [ ] **AuthModal** — magic-link email + Google, bilingual welcome copy
+- [ ] **EmptyState** — lotus + bilingual H3 + italic prompt + CTA
+- [ ] **Loader** — animated kolam (rotating SVG, respects reduced-motion)
+- [ ] **Toast** — 4 variants: success (peepal), accent (sindoor), pending (haldi), offline (dust)
+- [ ] **LanguageSelector** — 5 langs (English / हिन्दी / भोजपुरी / मैथिली / मगही)
+- [ ] **Dark mode**:
+  - [ ] Base: `#1C1615` warm charcoal (NOT pure black)
+  - [ ] Parchment → clay
+  - [ ] Haldi → muted brass (`#A07A2D`)
+  - [ ] Test every page; no "dimmed light theme" feel
+- [ ] **A11y**:
+  - [ ] WCAG AA contrast on warm palette (axe-core check per page)
+  - [ ] Devanagari font fallback chain
+  - [ ] Map keyboard nav (tab between symbols, arrows within place)
+  - [ ] Alt text on cultural imagery (educational)
+  - [ ] `prefers-reduced-motion` disables map + pattern animations
+  - [ ] 200% zoom holds layout
+
+---
+
+## Phase 10 — Mobile responsive
+
+- [ ] Map detail panel → bottom sheet (drag handle)
+- [ ] Community sidebar → tabs
+- [ ] Profile sections stack
+- [ ] Mobile nav drawer (hamburger)
+- [ ] Home: 3-col hero collapses to single col, image-first
+- [ ] Test at 375px (iPhone SE), 768px (iPad), 1024px+
+
+---
+
+## Verification (final)
+
+- [ ] `supabase start` boots local stack; Studio at `localhost:54323`
+- [ ] `npm run dev` boots clean → `localhost:5173`
+- [ ] All 7 routes render zero console errors
+- [ ] Golden path: Home → Featured culture → Culture page → Linked community → Request join → Profile → Map → Symbol detail
+- [ ] Dark mode toggle: warm charcoal preserved
+- [ ] Mobile (375px): no horizontal scroll
+- [ ] Bilingual: Devanagari +1px optical weight
+- [ ] Lighthouse a11y ≥ 90
+- [ ] RLS verified: anon read OK, anon write fails
+- [ ] Reduced-motion disables animations
+- [ ] 200% zoom: layout intact
+
+---
+
+## Risks / deferred
+
+- Real Bihar imagery (use stock placeholders v1; flag for content team)
+- UI i18n full translation (scaffold w/ react-i18next, defer translations)
+- Drag-reorder profile (`@dnd-kit/core`, lazy-load)
+- Map perf (38 paths trivial; virtualize symbol layer if needed)
+- Diaspora map view (defer if no diaspora dataset)
