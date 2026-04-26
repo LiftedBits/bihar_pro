@@ -377,6 +377,115 @@ update cultures set tags = '["sister","brother","clay","autumn","Mithila"]'::jso
 update cultures set tags = '["Magadh","verse","Patna","centre"]'::jsonb where slug = 'magahi';
 
 -- ──────────────────────────────────────────────────────────────
+-- Featured pull-quotes on cultures (Phase 5 follow-up)
+-- ──────────────────────────────────────────────────────────────
+update cultures
+set featured_quote_md = 'A painting is not decoration — it is the wall remembering a wedding, a harvest, a god who came to visit.',
+    featured_quote_attribution = 'Sita Devi · 1972'
+where slug = 'madhubani';
+
+update cultures
+set featured_quote_md = 'When the sun rises and we stand in cold water, we are not asking — we are answering.',
+    featured_quote_attribution = 'A Chhath observer, Patna ghat'
+where slug = 'chhath';
+
+update cultures
+set featured_quote_md = 'The thekua is not a recipe; it is a way of counting one''s mothers.',
+    featured_quote_attribution = 'Asha Devi'
+where slug = 'thekua';
+
+update cultures
+set featured_quote_md = 'Maithili is not a language I learned. It is a language that learned me.',
+    featured_quote_attribution = 'Mira Singh'
+where slug = 'maithili';
+
+update cultures
+set featured_quote_md = 'A tongue that walked across oceans deserves a circle of voices.',
+    featured_quote_attribution = 'Bhojpuri Poets · manifesto'
+where slug = 'bhojpuri';
+
+-- ──────────────────────────────────────────────────────────────
+-- Community lead-ins, pull-quotes, values (Phase 6 follow-up)
+-- ──────────────────────────────────────────────────────────────
+update communities
+set lead_en  = 'Lines, first passed from grandmother to bride.',
+    lead_native = 'दादी से बहू तक, पहली रेखा।',
+    featured_quote_md = 'We are painters. We are also the walls, the daughters, the patient. This is the company we keep.',
+    featured_quote_attribution = 'Steward, Mithila Painters Circle',
+    values_jsonb = '[
+      {"title":"Credit the line","body":"No painting without its lineage."},
+      {"title":"Teach, don''t guard","body":"Every question deserves a brush."},
+      {"title":"Bilingual by breath","body":"English and Maithili, equally carried."},
+      {"title":"Dignity, indoors and out","body":"No condescension to anyone — student, elder, outsider."}
+    ]'::jsonb
+where slug = 'mithila-painters';
+
+update communities
+set lead_en  = 'A thousand kitchens that smell like home.',
+    lead_native = 'हज़ार रसोइयाँ, घर की खुशबू।',
+    featured_quote_md = 'We share Litti recipes, rent leads, and Chhath ghat locations. We also remember each other''s parents'' names.',
+    featured_quote_attribution = 'Member, Biharis of Bangalore',
+    values_jsonb = '[
+      {"title":"Show up","body":"For Chhath, for moves, for hospital runs."},
+      {"title":"No gatekeeping","body":"You don''t have to speak Bhojpuri to belong."},
+      {"title":"Recipes travel","body":"Share the thekua; share the source."},
+      {"title":"Origin → current","body":"Both are honoured. Bihar shaped you; the city shaped you too."}
+    ]'::jsonb
+where slug = 'biharis-of-bangalore';
+
+update communities
+set lead_en  = 'A tongue that walked across oceans, gathered into verse.',
+    lead_native = 'समुद्र पार चली ज़ुबान, छंद में लौटी।',
+    featured_quote_md = 'Bring one verse — old or new. We will make room.',
+    featured_quote_attribution = 'Bhojpuri Poets · invitation',
+    values_jsonb = '[
+      {"title":"Read aloud","body":"Bhojpuri lives in voice."},
+      {"title":"Old and new welcome","body":"From Bhikhari Thakur to next month''s draft."},
+      {"title":"Across oceans","body":"Mauritius, Trinidad, Fiji — same circle."},
+      {"title":"Translate, don''t flatten","body":"Carry the metaphor across, not just the words."}
+    ]'::jsonb
+where slug = 'bhojpuri-poets';
+
+update communities
+set lead_en  = 'At every shoreline, the same sun.',
+    lead_native = 'हर तट पर, वही सूरज।',
+    featured_quote_md = 'We cut the sugarcane. We tie the bamboo. We stand knee-deep in November water so the sun can watch us remember.',
+    featured_quote_attribution = 'Volunteer, Patna ghat',
+    values_jsonb = '[
+      {"title":"Organise","body":"Coordinate ghats and volunteers in 42 cities."},
+      {"title":"Document","body":"Capture every Chhath — prayers, recipes, sunrise times."},
+      {"title":"Welcome","body":"A clean heart and a willing hand are enough."},
+      {"title":"Honour the daughters","body":"Chhath is, before anything, the women''s vrat."}
+    ]'::jsonb
+where slug = 'chhath-volunteers';
+
+update communities
+set lead_en  = 'A language is read into existence each generation.',
+    lead_native = 'हर पीढ़ी में, भाषा फिर पढ़ी जाती है।',
+    featured_quote_md = 'Vidyapati is not a syllabus. Vidyapati is a way of grieving and a way of being in love.',
+    featured_quote_attribution = 'Member, Maithili Readers',
+    values_jsonb = '[
+      {"title":"Read slowly","body":"Maithili rewards patience."},
+      {"title":"Translate together","body":"Bring questions; we''ll bring dictionaries."},
+      {"title":"Classical and modern","body":"Both belong on the same shelf."},
+      {"title":"Diaspora-fluent","body":"Berlin, Bangalore, Janakpur — same reading list."}
+    ]'::jsonb
+where slug = 'maithili-readers';
+
+update communities
+set lead_en  = 'Each quilt remembers a story, stitched by the hands that lived it.',
+    lead_native = 'हर रजाई एक कहानी है, हाथों ने जीयी।',
+    featured_quote_md = 'A sujani is not a quilt. It is a sari that refused to forget.',
+    featured_quote_attribution = 'Steward, Sujani Stitchers',
+    values_jsonb = '[
+      {"title":"Old saris welcome","body":"Bring what your mother gave you."},
+      {"title":"Tell the story","body":"Every panel is a sentence."},
+      {"title":"Women-led","body":"This is, and stays, a women''s collective."},
+      {"title":"Bhusura first","body":"Anchor the practice, then let it travel."}
+    ]'::jsonb
+where slug = 'sujani-stitchers';
+
+-- ──────────────────────────────────────────────────────────────
 -- Posts (Phase 6 seed) — a handful so the insider feed has content.
 -- ──────────────────────────────────────────────────────────────
 insert into posts (community_id, author_id, type, body_md, is_pinned)
