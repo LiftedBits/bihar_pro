@@ -181,8 +181,12 @@ export function MapPage() {
 
   const handleSelectJourney = (slug: string | null) => {
     const next = new URLSearchParams(params);
-    if (slug) next.set("journey", slug);
-    else next.delete("journey");
+    if (slug) {
+      next.set("journey", slug);
+    } else {
+      next.delete("journey");
+      next.delete("district");
+    }
     next.delete("stop");
     setParams(next, { replace: false });
   };
