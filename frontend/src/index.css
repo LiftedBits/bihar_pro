@@ -1,0 +1,77 @@
+@import "@fontsource/fraunces/400.css";
+@import "@fontsource/fraunces/500.css";
+@import "@fontsource/fraunces/600.css";
+@import "@fontsource/fraunces/400-italic.css";
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/inter/700.css";
+@import "@fontsource-variable/noto-serif-devanagari";
+@import "@fontsource/kalam/400.css";
+@import "@fontsource/kalam/700.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-bg: 247 241 227;
+  --color-bg-2: 239 230 208;
+  --color-ink: 28 25 23;
+  --color-ink-2: 64 62 59;
+  --color-ink-3: 107 104 100;
+  --color-line: 216 207 184;
+  --color-line-soft: 232 223 200;
+  --color-haldi: 201 147 60;
+  --color-sindoor: 176 58 46;
+  --color-saffron: 224 122 59;
+  --color-indigo: 44 62 107;
+  --color-peepal: 93 127 76;
+}
+
+.dark {
+  --color-bg: 28 22 21;
+  --color-bg-2: 42 33 29;
+  --color-ink: 240 232 218;
+  --color-ink-2: 200 190 175;
+  --color-ink-3: 158 148 134;
+  --color-line: 70 58 50;
+  --color-line-soft: 56 46 40;
+  --color-haldi: 160 122 45;
+  --color-sindoor: 196 86 70;
+  --color-saffron: 224 132 80;
+  --color-indigo: 110 130 180;
+  --color-peepal: 130 160 110;
+}
+
+@layer base {
+  html, body, #root {
+    height: 100%;
+  }
+  body {
+    background-color: rgb(var(--color-bg));
+    color: rgb(var(--color-ink));
+    font-feature-settings: "kern", "liga", "calt";
+    @apply font-sans antialiased;
+  }
+  ::selection {
+    background-color: rgba(201, 147, 60, 0.3);
+    color: rgb(var(--color-ink));
+  }
+}
+
+@layer components {
+  .kicker {
+    @apply font-sans uppercase text-[11px] tracking-[0.15em] text-ink-3;
+  }
+  .deva {
+    font-family: "Noto Serif Devanagari Variable", "Noto Serif Devanagari", Fraunces, serif;
+    font-weight: 500;
+  }
+  .drop-cap::first-letter {
+    @apply font-display text-saffron float-left mr-2;
+    font-size: 3.4em;
+    line-height: 0.85;
+    padding-top: 4px;
+  }
+}
