@@ -18,16 +18,53 @@ export function useCultures() {
   });
 }
 
+export interface CultureWithRelations {
+  id: string;
+  slug: string;
+  name_en: string;
+  name_native: string | null;
+  category: string;
+  region: string | null;
+  period: string | null;
+  tagline: string | null;
+  body_md: string | null;
+  theme_color: string | null;
+  hero_url: string | null;
+  places: {
+    id: string;
+    slug: string;
+    name_en: string;
+    name_native: string | null;
+    kind: string;
+  }[];
+  communities: {
+    id: string;
+    slug: string;
+    name_en: string;
+    name_native: string | null;
+    tagline: string | null;
+    member_count: number;
+  }[];
+  practitioners: {
+    id: string;
+    handle: string;
+    name_en: string;
+    name_native: string | null;
+    tagline: string | null;
+    avatar_url: string | null;
+  }[];
+}
+
 export function useCultureWithRelations(slug: string | undefined) {
   return useQuery({
     queryKey: ["culture", slug],
     enabled: !!slug,
-    queryFn: async () => {
+    queryFn: async (): Promise<CultureWithRelations | null> => {
       const { data, error } = await supabase.rpc("culture_with_relations", {
         p_slug: slug!,
       });
       if (error) throw error;
-      return data;
+      return (data ?? null) as CultureWithRelations | null;
     },
   });
 }

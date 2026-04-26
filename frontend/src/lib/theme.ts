@@ -44,3 +44,15 @@ export const categoryLabel: Record<CultureCategory, string> = {
   craft: "Craft",
   ritual: "Ritual",
 };
+
+export const categoryPlural: Record<CultureCategory, string> = {
+  festival: "festivals",
+  art: "art forms",
+  cuisine: "cuisines",
+  language: "languages",
+  music: "music",
+  dance: "dance",
+  history: "history",
+  craft: "crafts",
+  ritual: "rituals",
+};
