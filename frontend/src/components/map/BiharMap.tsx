@@ -1,7 +1,5 @@
 import { useMemo } from "react";
-import { geoMercator, geoPath } from "d3-geo";
-import type { Feature, FeatureCollection, Geometry } from "geojson";
-import { useDistricts } from "../../data/queries";
+import { useBiharProjection } from "./useBiharProjection";
 import { cn } from "../../lib/cn";
 
 interface BiharMapProps {
@@ -10,6 +8,8 @@ interface BiharMapProps {
   className?: string;
   highlightSlugs?: string[];
   onDistrictClick?: (slug: string) => void;
+  showLabels?: boolean;
+  showRivers?: boolean;
 }
 
 export function BiharMap({
@@ -18,45 +18,10 @@ export function BiharMap({
   className,
   highlightSlugs,
   onDistrictClick,
+  showLabels = true,
+  showRivers = false,
 }: BiharMapProps) {
-  const { data: districts, isLoading } = useDistricts();
-
-  const { paths, centroids } = useMemo(() => {
-    if (!districts) return { paths: [], centroids: [] };
-
-    const features: Feature<Geometry, { slug: string; name_en: string }>[] = districts
-      .filter((d) => d.geometry)
-      .map((d) => ({
-        type: "Feature",
-        geometry: d.geometry as unknown as Geometry,
-        properties: { slug: d.slug, name_en: d.name_en },
-      }));
-
-    const fc: FeatureCollection = {
-      type: "FeatureCollection",
-      features,
-    };
-
-    const projection = geoMercator().fitSize([width, height], fc);
-    const path = geoPath(projection);
-
-    return {
-      paths: features.map((f) => ({
-        slug: f.properties!.slug,
-        name: f.properties!.name_en,
-        d: path(f) ?? "",
-      })),
-      centroids: features.map((f) => {
-        const c = path.centroid(f);
-        return {
-          slug: f.properties!.slug,
-          name: f.properties!.name_en,
-          x: c[0],
-          y: c[1],
-        };
-      }),
-    };
-  }, [districts, width, height]);
+  const { isLoading, paths, centroids } = useBiharProjection(width, height);
 
   const highlight = useMemo(
     () => new Set(highlightSlugs ?? []),
@@ -70,7 +35,6 @@ export function BiharMap({
       role="img"
       aria-label="Map of Bihar's 38 districts"
     >
-      {/* paper-grain background dots, subtle */}
       <defs>
         <pattern
           id="bihar-map-dots"
@@ -108,6 +72,7 @@ export function BiharMap({
               onDistrictClick && "cursor-pointer hover:fill-haldi/15",
             )}
             strokeWidth={0.6}
+            strokeDasharray={isHighlight ? undefined : "2 2"}
             strokeLinejoin="round"
             onClick={onDistrictClick ? () => onDistrictClick(p.slug) : undefined}
           >
@@ -116,20 +81,33 @@ export function BiharMap({
         );
       })}
 
-      {/* faded district names — only render if highlighted, else too noisy */}
-      {centroids
-        .filter((c) => highlight.has(c.slug))
-        .map((c) => (
-          <text
-            key={c.slug}
-            x={c.x}
-            y={c.y}
-            textAnchor="middle"
-            className="fill-ink-2 font-display text-[8px] pointer-events-none dark:fill-parchment/80"
-          >
-            {c.name}
-          </text>
-        ))}
+      {showRivers && (
+        <g
+          stroke="currentColor"
+          strokeWidth="1"
+          fill="none"
+          className="text-indigo/40"
+          strokeLinecap="round"
+        >
+          <path d={`M ${width * 0.05} ${height * 0.42} Q ${width * 0.4} ${height * 0.46} ${width * 0.95} ${height * 0.4}`} />
+          <path d={`M ${width * 0.18} ${height * 0.7} Q ${width * 0.5} ${height * 0.66} ${width * 0.85} ${height * 0.74}`} strokeOpacity={0.6} />
+        </g>
+      )}
+
+      {showLabels &&
+        centroids
+          .filter((c) => highlight.has(c.slug))
+          .map((c) => (
+            <text
+              key={c.slug}
+              x={c.x}
+              y={c.y}
+              textAnchor="middle"
+              className="fill-ink-2 font-display text-[8px] pointer-events-none dark:fill-parchment/80"
+            >
+              {c.name}
+            </text>
+          ))}
     </svg>
   );
 }

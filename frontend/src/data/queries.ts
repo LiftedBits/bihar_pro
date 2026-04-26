@@ -131,14 +131,51 @@ export function useUpcomingEvents(limit = 8) {
 // ──────────────────────────────────────────────────────────────
 // Journeys (Map V3)
 // ──────────────────────────────────────────────────────────────
+const JOURNEY_SELECT =
+  "*, stops:journey_stops(position, place_id, label_en, label_native, body_md, place:places(id, slug, name_en, name_native, centroid_lat, centroid_lng))";
+
 export function useJourneys() {
   return useQuery({
     queryKey: ["journeys"],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("journeys")
-        .select("*, stops:journey_stops(position, place_id, label_en, label_native, place:places(slug, name_en, centroid_lat, centroid_lng))")
+        .select(JOURNEY_SELECT)
         .order("title_en");
+      if (error) throw error;
+      return data;
+    },
+    staleTime: 5 * 60_000,
+  });
+}
+
+export function useJourney(slug: string | undefined) {
+  return useQuery({
+    queryKey: ["journey", slug],
+    enabled: !!slug,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("journeys")
+        .select(JOURNEY_SELECT)
+        .eq("slug", slug!)
+        .maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+    staleTime: 5 * 60_000,
+  });
+}
+
+export function useSymbols() {
+  return useQuery({
+    queryKey: ["symbols", "all"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("symbols")
+        .select(
+          "id, type, name_en, name_native, importance, body_md, place_id, place:places(id, slug, name_en, name_native, centroid_lat, centroid_lng), culture:cultures(id, slug, name_en, name_native, category, theme_color)",
+        )
+        .order("importance", { ascending: false });
       if (error) throw error;
       return data;
     },
