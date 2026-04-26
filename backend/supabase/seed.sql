@@ -338,3 +338,40 @@ from (values
 ) as v(profile_id, position, target_type, c_slug)
 join cultures c on c.slug = v.c_slug
 on conflict do nothing;
+
+-- ──────────────────────────────────────────────────────────────
+-- Culture timeline entries + tags (Phase 5 follow-up)
+-- ──────────────────────────────────────────────────────────────
+insert into culture_timeline_entries (culture_id, position, year_label, body_md)
+select c.id, v.pos, v.year_label, v.body
+from (values
+  ('madhubani', 1, 'c. 7th century', 'Wall paintings at weddings in Mithila — the kohbar ghar tradition.'),
+  ('madhubani', 2, '1934',           'A devastating earthquake exposes the murals; outsiders see them for the first time.'),
+  ('madhubani', 3, '1960s',          'Paper migration — Pupul Jayakar''s patronage moves the form onto cloth and paper.'),
+  ('madhubani', 4, '1970',           'Sita Devi receives the Padma Shri — the first Mithila painter to be nationally honoured.'),
+  ('madhubani', 5, '2007',           'Geographical Indication tag granted, recognising Madhubani as a regional craft.'),
+  ('madhubani', 6, 'Today',          'Practised across 12 districts of Bihar and revived in the diaspora.'),
+  ('chhath',    1, 'Vedic period',   'Sun-worship hymns to Surya in the Rigveda anchor the festival''s oldest layer.'),
+  ('chhath',    2, 'Medieval Mithila','Chhath becomes the dominant household festival across north Bihar.'),
+  ('chhath',    3, '20th century',   'Migration to Patna ghats and Kolkata establishes urban Chhath traditions.'),
+  ('chhath',    4, 'Today',          'Observed across the global Bihari diaspora — Queens, Toronto, Mauritius, Trinidad.'),
+  ('bhojpuri',  1, 'c. 8th century', 'Bhojpuri emerges from Apabhraṃśa across western Bihar and eastern Uttar Pradesh.'),
+  ('bhojpuri',  2, '1830s onward',   'Indentured-labour migration carries Bhojpuri to Mauritius, Fiji, Suriname, Trinidad.'),
+  ('bhojpuri',  3, '20th century',   'Bhojpuri cinema and folk music build a transregional popular culture.'),
+  ('bhojpuri',  4, 'Today',          'Spoken by an estimated 50+ million people across India and the diaspora.')
+) as v(culture_slug, pos, year_label, body)
+join cultures c on c.slug = v.culture_slug
+on conflict (culture_id, position) do nothing;
+
+update cultures set tags = '["Durga","Sita","fish","peacock","lotus","kohbar","aripana"]'::jsonb where slug = 'madhubani';
+update cultures set tags = '["Surya","ghat","thekua","sugarcane","soop","arghya"]'::jsonb where slug = 'chhath';
+update cultures set tags = '["sattu","ghee","baati","baigan","aloo","dehati"]'::jsonb where slug = 'litti-chokha';
+update cultures set tags = '["jaggery","wheat","ghee","prasad","fasting"]'::jsonb where slug = 'thekua';
+update cultures set tags = '["Mithila","Vidyapati","Maithil","script","verse"]'::jsonb where slug = 'maithili';
+update cultures set tags = '["birth","mother","dholak","female-led","domestic"]'::jsonb where slug = 'sohar';
+update cultures set tags = '["diaspora","Mauritius","cinema","verse","folk"]'::jsonb where slug = 'bhojpuri';
+update cultures set tags = '["narrative","temple","Bihula","Bishahari","box"]'::jsonb where slug = 'manjusha';
+update cultures set tags = '["sari","quilt","narrative","women-led","Bhusura"]'::jsonb where slug = 'sujani';
+update cultures set tags = '["Phaguwa","chaita","spring","colour","music"]'::jsonb where slug = 'holi';
+update cultures set tags = '["sister","brother","clay","autumn","Mithila"]'::jsonb where slug = 'sama-chakeva';
+update cultures set tags = '["Magadh","verse","Patna","centre"]'::jsonb where slug = 'magahi';
