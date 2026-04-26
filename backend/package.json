@@ -13,7 +13,7 @@
     "db:diff": "supabase db diff",
     "functions:serve": "supabase functions serve",
     "seed:places": "tsx scripts/seed-places.ts",
-    "gen:types": "supabase gen types typescript --local > ../frontend/src/data/types.ts"
+    "gen:types": "supabase gen types typescript --local 2>/dev/null > ../frontend/src/data/types.ts"
   },
   "devDependencies": {
     "@types/geojson": "^7946.0.16",
