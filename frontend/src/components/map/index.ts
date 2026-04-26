@@ -1,0 +1,1 @@
+export { BiharMap } from "./BiharMap";
