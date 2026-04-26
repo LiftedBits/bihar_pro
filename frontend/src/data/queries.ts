@@ -103,11 +103,70 @@ export function useCommunity(slug: string | undefined) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("communities")
-        .select("*, culture:cultures(id, slug, name_en, name_native), place:places(id, slug, name_en)")
+        .select(
+          "*, culture:cultures(id, slug, name_en, name_native, category, theme_color), place:places(id, slug, name_en, name_native), members:community_members(count)",
+        )
         .eq("slug", slug!)
         .single();
       if (error) throw error;
-      return data;
+      const member_count = data?.members?.[0]?.count ?? 0;
+      return { ...data, member_count };
+    },
+  });
+}
+
+export function useCommunityMembers(communityId: string | undefined) {
+  return useQuery({
+    queryKey: ["community-members", communityId],
+    enabled: !!communityId,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("community_members")
+        .select(
+          "role, joined_at, profile:profiles(id, handle, name_en, name_native, tagline, avatar_url, origin:places!profiles_origin_place_id_fkey(name_en), current:places!profiles_current_place_id_fkey(name_en))",
+        )
+        .eq("community_id", communityId!)
+        .order("joined_at", { ascending: true });
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+}
+
+export function useCommunityPosts(communityId: string | undefined, limit = 10) {
+  return useQuery({
+    queryKey: ["community-posts", communityId, limit],
+    enabled: !!communityId,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("posts")
+        .select(
+          "id, type, body_md, attachments, is_pinned, created_at, author:profiles(handle, name_en, name_native, avatar_url, origin:places!profiles_origin_place_id_fkey(name_en), current:places!profiles_current_place_id_fkey(name_en))",
+        )
+        .eq("community_id", communityId!)
+        .order("is_pinned", { ascending: false })
+        .order("created_at", { ascending: false })
+        .limit(limit);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+}
+
+export function useCommunityEvents(communityId: string | undefined, limit = 4) {
+  return useQuery({
+    queryKey: ["community-events", communityId, limit],
+    enabled: !!communityId,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("events")
+        .select("id, slug, name_en, name_native, starts_at, place:places(name_en)")
+        .eq("host_community_id", communityId!)
+        .is("parent_event_id", null)
+        .order("starts_at", { ascending: true })
+        .limit(limit);
+      if (error) throw error;
+      return data ?? [];
     },
   });
 }
